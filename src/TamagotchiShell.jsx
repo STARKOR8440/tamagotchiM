@@ -79,6 +79,63 @@ export const SHELL_SKINS = {
     lcdBox: DEFAULT_SHELL_LAYOUT.lcdBox,
     btnBox: DEFAULT_SHELL_LAYOUT.btnBox,
   },
+  SKIN_SNOOPY_PEANUTS: {
+    id: 'SKIN_SNOOPY_PEANUTS',
+    name: '스누피 × 피너츠',
+    price: 0,
+    charm: '🐶',
+    lcdBg: '#fffdf5',
+    lcdFrame: {
+      border: '#dc2626',
+      ring: '#fef2f2',
+      innerShadow:
+        'inset 0 0 0 1.5px rgba(185,28,28,0.25), inset 2px 3px 7px rgba(15,23,42,0.24)',
+    },
+    shellImg: './skins/snoopy-peanuts-shell.png',
+    lcdBgImg: './skins/snoopy-peanuts-lcd.png',
+    lcdBgOpacity: 0.42,
+    shellSize: DEFAULT_SHELL_LAYOUT.shellSize,
+    lcdBox: DEFAULT_SHELL_LAYOUT.lcdBox,
+    btnBox: DEFAULT_SHELL_LAYOUT.btnBox,
+  },
+  SKIN_PAT_MAT: {
+    id: 'SKIN_PAT_MAT',
+    name: '패트와 매트',
+    price: 0,
+    charm: '🛠️',
+    lcdBg: '#fffbeb',
+    lcdFrame: {
+      border: '#2563eb',
+      ring: '#eff6ff',
+      innerShadow:
+        'inset 0 0 0 1.5px rgba(30,64,175,0.28), inset 2px 3px 7px rgba(15,23,42,0.26)',
+    },
+    shellImg: './skins/pat-mat-shell.png',
+    lcdBgImg: './skins/pat-mat-lcd.png',
+    lcdBgOpacity: 0.42,
+    shellSize: DEFAULT_SHELL_LAYOUT.shellSize,
+    lcdBox: DEFAULT_SHELL_LAYOUT.lcdBox,
+    btnBox: DEFAULT_SHELL_LAYOUT.btnBox,
+  },
+  SKIN_MONSTERS_INC: {
+    id: 'SKIN_MONSTERS_INC',
+    name: '몬스터 주식회사',
+    price: 0,
+    charm: '🚪',
+    lcdBg: '#f0f9ff',
+    lcdFrame: {
+      border: '#eab308',
+      ring: '#fefce8',
+      innerShadow:
+        'inset 0 0 0 1.5px rgba(161,98,7,0.28), inset 2px 3px 7px rgba(15,23,42,0.28)',
+    },
+    shellImg: './skins/monsters-inc-shell.png',
+    lcdBgImg: './skins/monsters-inc-lcd.png',
+    lcdBgOpacity: 0.42,
+    shellSize: DEFAULT_SHELL_LAYOUT.shellSize,
+    lcdBox: DEFAULT_SHELL_LAYOUT.lcdBox,
+    btnBox: DEFAULT_SHELL_LAYOUT.btnBox,
+  },
 };
 
 export const SHELL_SKIN_LIST = Object.values(SHELL_SKINS);
