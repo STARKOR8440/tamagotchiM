@@ -10,7 +10,7 @@ export const DEFAULT_SHELL_LAYOUT = {
     top: '47%',
     left: '50%',
     width: '38%',
-    height: '26%',
+    height: '27%',
     transform: 'translateX(-50%)',
   },
   lcdBgOpacity: 0.42,
