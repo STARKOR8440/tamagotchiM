@@ -238,11 +238,11 @@ export const SHELL_SKINS = {
     overlayImg: './skins/miffy-tangerine-top.png',
     lcdBgImg: './skins/miffy-tangerine-lcd.png',
     overlayStyle: {
-      top: '-34px',
-      width: '216px',
-      maxHeight: '118px',
-      objectFit: 'contain',
-      objectPosition: 'top center',
+    top: '-36px',
+    width: '206px',
+    maxHeight: '112px',
+    objectFit: 'contain',
+    objectPosition: 'top center',
     },
   },
   ADMIN_CLASSIC_SANTA: {
@@ -265,11 +265,11 @@ export const SHELL_SKINS = {
     ooverlayImg: './skins/classic-santa-top.png',
     lcdBgImg: './skins/classic-santa-lcd.png',
     overlayStyle: {
-      top: '-18px',
-      width: '212px',
-      maxHeight: '96px',
-      objectFit: 'contain',
-      objectPosition: 'top center',
+    top: '-22px',
+    width: '208px',
+    maxHeight: '92px',
+    objectFit: 'contain',
+    objectPosition: 'top center',
     },
   },
   ADMIN_PASTEL_GOLD_WINTER: {
@@ -292,11 +292,11 @@ export const SHELL_SKINS = {
     overlayImg: './skins/pastel-winter-top.png',
     lcdBgImg: './skins/pastel-winter-lcd.png',
     overlayStyle: {
-      top: '-22px',
-      width: '214px',
-      maxHeight: '102px',
-      objectFit: 'contain',
-      objectPosition: 'top center',
+    top: '-26px',
+    width: '212px',
+    maxHeight: '98px',
+    objectFit: 'contain',
+    objectPosition: 'top center',
     },
   },}
 
@@ -337,7 +337,7 @@ export default function TamagotchiShell({
         userSelect: 'none',
       }}
     >
-      {/* 상단 장식 오버레이 */}
+      {/* 상단 오버레이 */}
       {isAdminMode && skin.overlayImg && (
         <img
           src={skin.overlayImg}
@@ -348,14 +348,15 @@ export default function TamagotchiShell({
           }}
           style={{
             position: 'absolute',
-            top: '-20px',
+            top: '-24px',
             left: '50%',
             transform: 'translateX(-50%)',
-            width: '214px',
+            width: '210px',
             height: 'auto',
             objectFit: 'contain',
             pointerEvents: 'none',
             zIndex: 4,
+            ...(skin.overlayStyle || {}),
           }}
         />
       )}
@@ -686,7 +687,7 @@ export default function TamagotchiShell({
           />
         )}
 
-        {/* 로고 */}
+        {/* 로고 영역: 오버레이보다 위에 오도록 zIndex 상향 */}
         <div
           style={{
             fontSize: activeKey === 'CLEAR_90S' ? '14px' : '12px',
@@ -711,7 +712,7 @@ export default function TamagotchiShell({
             lineHeight: 1.05,
             textAlign: 'center',
             position: 'relative',
-            zIndex: 2,
+            zIndex: 5,
           }}
         >
           {activeKey === 'SECRET_TOYSTORY'
