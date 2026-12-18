@@ -286,40 +286,98 @@ const MENU_ICONS = [
   { id: 'DEX', icon: '📖', label: '도감' },
 ];
 
+function Snowflake6({ cx, cy, size, rotate = 0, stroke, opacity = 0.88 }) {
+  const r = size;
+  const arm = r * 0.36;
+  const tip = r * 0.72;
+  const angles = [0, 60, 120, 180, 240, 300];
+
+  return (
+    <g
+      transform={`translate(${cx}, ${cy}) rotate(${rotate})`}
+      stroke={stroke}
+      strokeWidth={Math.max(1.1, r * 0.11)}
+      strokeLinecap="round"
+      opacity={opacity}
+      fill="none"
+    >
+      {angles.map((deg) => (
+        <g key={deg} transform={`rotate(${deg})`}>
+          <line x1="0" y1="0" x2="0" y2={-r} />
+          <line x1="0" y1={-arm} x2={-arm * 0.65} y2={-tip} />
+          <line x1="0" y1={-arm} x2={arm * 0.65} y2={-tip} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function TangerineDot({ cx, cy, r = 6.5, rotate = 0 }) {
+  return (
+    <g transform={`translate(${cx}, ${cy}) rotate(${rotate})`}>
+      <circle cx="0" cy="0" r={r} fill="#fb923c" stroke="#ea580c" strokeWidth="1.1" />
+      <path
+        d={`M ${-r * 0.45} ${-r * 0.25} Q 0 ${r * 0.15} ${r * 0.45} ${-r * 0.25}`}
+        fill="none"
+        stroke="#c2410c"
+        strokeWidth="0.9"
+        opacity="0.65"
+      />
+      <ellipse
+        cx={r * 0.28}
+        cy={-r * 0.95}
+        rx={r * 0.52}
+        ry={r * 0.24}
+        fill="#16a34a"
+        transform={`rotate(-24 ${r * 0.28} ${-r * 0.95})`}
+      />
+    </g>
+  );
+}
+
 function AdminSkinShellLayer({ skinKey }) {
   if (skinKey === 'ADMIN_MIFFY_TANGERINE') {
+    const tangerines = [
+      { cx: 34, cy: 162, r: 5.8, rotate: -10 },
+      { cx: 214, cy: 162, r: 5.8, rotate: 10 },
+      { cx: 23, cy: 204, r: 6.8, rotate: -6 },
+      { cx: 225, cy: 204, r: 6.8, rotate: 6 },
+      { cx: 40, cy: 245, r: 6.2, rotate: -14 },
+      { cx: 208, cy: 245, r: 6.2, rotate: 14 },
+      { cx: 124, cy: 282, r: 6.8, rotate: 0 },
+    ];
+
     return (
       <svg
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {[
-          [26, 198], [222, 198], [36, 242], [212, 242], [124, 279],
-        ].map(([cx, cy], idx) => (
-          <g key={idx} transform={`translate(${cx}, ${cy})`}>
-            <circle r="7.5" fill="#fb923c" stroke="#ea580c" strokeWidth="1.2" />
-            <ellipse cx="2.5" cy="-7.5" rx="4" ry="2" fill="#16a34a" transform="rotate(-25)" />
-          </g>
+        {tangerines.map((item, idx) => (
+          <TangerineDot key={idx} {...item} />
         ))}
       </svg>
     );
   }
 
   if (skinKey === 'ADMIN_CLASSIC_SANTA') {
+    const flakes = [
+      { cx: 46, cy: 118, size: 7, rotate: 12, opacity: 0.78 },
+      { cx: 202, cy: 118, size: 7, rotate: -12, opacity: 0.78 },
+      { cx: 26, cy: 164, size: 12.5, rotate: 0, opacity: 0.92 },
+      { cx: 222, cy: 164, size: 12.5, rotate: 18, opacity: 0.92 },
+      { cx: 31, cy: 220, size: 14, rotate: 10, opacity: 0.92 },
+      { cx: 217, cy: 220, size: 14, rotate: -10, opacity: 0.92 },
+      { cx: 56, cy: 256, size: 6.5, rotate: 24, opacity: 0.72 },
+      { cx: 192, cy: 256, size: 6.5, rotate: -24, opacity: 0.72 },
+    ];
+
     return (
       <svg
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {[
-          [28, 152, 11], [220, 152, 11], [24, 214, 13], [224, 214, 13],
-        ].map(([x, y, r], i) => (
-          <g key={i} transform={`translate(${x}, ${y})`} stroke="#ffffff" strokeWidth="1.6" opacity="0.88">
-            <line x1={-r} y1="0" x2={r} y2="0" />
-            <line x1="0" y1={-r} x2="0" y2={r} />
-            <line x1={-r * 0.7} y1={-r * 0.7} x2={r * 0.7} y2={r * 0.7} />
-            <line x1={-r * 0.7} y1={r * 0.7} x2={r * 0.7} y2={-r * 0.7} />
-          </g>
+        {flakes.map((flake, i) => (
+          <Snowflake6 key={i} {...flake} stroke="#ffffff" />
         ))}
         <path d="M 38 258 Q 124 282 210 258 L 196 278 Q 124 298 52 278 Z" fill="#3f2314" />
         <rect x="110" y="263" width="28" height="20" rx="4" fill="none" stroke="#eab308" strokeWidth="4" />
@@ -328,23 +386,25 @@ function AdminSkinShellLayer({ skinKey }) {
   }
 
   if (skinKey === 'ADMIN_PASTEL_GOLD_WINTER') {
+    const flakes = [
+      { cx: 124, cy: 23, size: 10.5, rotate: 0, opacity: 0.9 },
+      { cx: 88, cy: 33, size: 7.5, rotate: 15, opacity: 0.82 },
+      { cx: 160, cy: 33, size: 7.5, rotate: -15, opacity: 0.82 },
+      { cx: 52, cy: 118, size: 6.5, rotate: 20, opacity: 0.72 },
+      { cx: 28, cy: 196, size: 11.5, rotate: 8, opacity: 0.88 },
+      { cx: 220, cy: 196, size: 11.5, rotate: -8, opacity: 0.88 },
+      { cx: 46, cy: 244, size: 7, rotate: 15, opacity: 0.75 },
+      { cx: 202, cy: 244, size: 7, rotate: -15, opacity: 0.75 },
+    ];
+
     return (
       <svg
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 상단 눈송이는 로고(y≈65~95)를 피해서 위쪽 아치에만 배치 */}
-        {[
-          [124, 24, 10], [88, 34, 8], [160, 34, 8], [32, 198, 10], [216, 198, 10],
-        ].map(([x, y, r], i) => (
-          <g key={i} transform={`translate(${x}, ${y})`} stroke="#d4af37" strokeWidth="1.5" opacity="0.85">
-            <line x1={-r} y1="0" x2={r} y2="0" />
-            <line x1="0" y1={-r} x2="0" y2={r} />
-            <line x1={-r * 0.7} y1={-r * 0.7} x2={r * 0.7} y2={r * 0.7} />
-            <line x1={-r * 0.7} y1={r * 0.7} x2={r * 0.7} y2={-r * 0.7} />
-          </g>
+        {flakes.map((flake, i) => (
+          <Snowflake6 key={i} {...flake} stroke="#d4af37" />
         ))}
-        {/* 우측 별 참을 셸 곡선 쪽으로 밀착 */}
         <path d="M 182 54 Q 204 72 210 100" fill="none" stroke="#d4af37" strokeWidth="1.8" strokeDasharray="3 2" />
         <circle cx="204" cy="94" r="4" fill="#fffdf9" stroke="#e2e8f0" strokeWidth="1" />
         <polygon
