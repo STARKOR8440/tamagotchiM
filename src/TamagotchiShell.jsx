@@ -293,7 +293,7 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 측면·하단 귤 모티프만 유지 */}
+        {/* 측면·하단 귤 모티프만 유지 (상단 토끼머리띠 제거) */}
         {[
           [26, 198], [222, 198], [36, 242], [212, 242], [124, 276],
         ].map(([cx, cy], idx) => (
@@ -312,7 +312,7 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 측면 눈송이 + 하단 벨트 & 골드 버클만 유지 */}
+        {/* 측면 눈송이 + 하단 벨트 & 골드 버클만 유지 (상단 산타 모자 제거) */}
         {[
           [28, 152, 11], [220, 152, 11], [24, 214, 13], [224, 214, 13],
         ].map(([x, y, r], i) => (
