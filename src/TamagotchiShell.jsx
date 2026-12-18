@@ -222,7 +222,7 @@ export const SHELL_SKINS = {
     id: 'ADMIN_MIFFY_TANGERINE',
     name: '미피 × 귤',
     price: 0,
-    adminOnly: true,
+    //adminOnly: true,
     charm: '🍊',
     bodyBg: 'linear-gradient(170deg, #fffdf8 0%, #fbf3e3 58%, #f2e1c4 100%)',
     border: '#e7d5b8',
@@ -241,7 +241,7 @@ export const SHELL_SKINS = {
     id: 'ADMIN_CLASSIC_SANTA',
     name: '클래식 산타',
     price: 0,
-    adminOnly: true,
+    //adminOnly: true,
     charm: '🔔',
     bodyBg: 'linear-gradient(170deg, #e11d48 0%, #be123c 60%, #881337 100%)',
     border: '#9f1239',
@@ -260,7 +260,7 @@ export const SHELL_SKINS = {
     id: 'ADMIN_PASTEL_GOLD_WINTER',
     name: '파스텔 × 골드 겨울',
     price: 0,
-    adminOnly: true,
+    //adminOnly: true,
     charm: '⭐',
     bodyBg: 'linear-gradient(155deg, #dceef8 0%, #f6edf2 50%, #fbf3e4 100%)',
     border: '#e5dfd8',
@@ -431,10 +431,14 @@ export default function TamagotchiShell({
   children,
 }) {
   const candidateSkin = SHELL_SKINS[skinKey] || SHELL_SKINS.SODA_BLUE;
-  const skin = candidateSkin.adminOnly && !isAdminMode ? SHELL_SKINS.SODA_BLUE : candidateSkin;
+  //const skin = candidateSkin.adminOnly && !isAdminMode ? SHELL_SKINS.SODA_BLUE : candidateSkin;
+  const skin = candidateSkin;
   const activeKey = skin.id;
-  const isAdminSkinActive = Boolean(skin.adminOnly && isAdminMode);
-
+ //const isAdminSkinActive = Boolean(skin.adminOnly && isAdminMode);
+  const isSpecialWinterSkin =
+    activeKey === 'ADMIN_MIFFY_TANGERINE' ||
+    activeKey === 'ADMIN_CLASSIC_SANTA' ||
+    activeKey === 'ADMIN_PASTEL_GOLD_WINTER';
   return (
     <div
       style={{
@@ -448,7 +452,7 @@ export default function TamagotchiShell({
       }}
     >
       {/* 관리자 전용 3종 셸 기준선 통합 아트 레이어 */}
-      {isAdminSkinActive && <AdminSkinShellLayer skinKey={activeKey} />}
+      {isSpecialWinterSkin && <AdminSkinShellLayer skinKey="{activeKey}"/>}
 
       {/* 그로구 에디션 전용 바디 외부 돌출 귀 몰드 */}
       {activeKey === 'SECRET_GROGU' && (
@@ -879,7 +883,7 @@ export default function TamagotchiShell({
             }}
           >
             {/* LCD 배경 이미지 */}
-            {!isSleeping && isAdminMode && skin.lcdBgImg && (
+            {!isSleeping && skin.lcdBgImg && (
               <img
                 src={skin.lcdBgImg}
                 alt=""
@@ -898,7 +902,7 @@ export default function TamagotchiShell({
             )}
 
             {/* 화려하지 않은 은은한 화면 배경 장식 테마 */}
-            {!isSleeping && skin.adminOnly && (
+            {!isSleeping && isSpecialWinterSkin && (
               <div
                 aria-hidden="true"
                 style={{
