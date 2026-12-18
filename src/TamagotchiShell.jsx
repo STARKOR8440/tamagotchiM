@@ -240,7 +240,7 @@ export const SHELL_SKINS = {
     overlayStyle: {
       top: '-34px',
       left: '51%',
-      width: '274px',
+      width: '300px',
       maxWidth: 'none',
       maxHeight: '172px',
       height: 'auto',
