@@ -237,6 +237,13 @@ export const SHELL_SKINS = {
     patternSize: '28px 28px',
     overlayImg: './skins/miffy-tangerine-top.png',
     lcdBgImg: './skins/miffy-tangerine-lcd.png',
+    overlayStyle: {
+      top: '-34px',
+      width: '216px',
+      maxHeight: '118px',
+      objectFit: 'contain',
+      objectPosition: 'top center',
+    },
   },
   ADMIN_CLASSIC_SANTA: {
     id: 'ADMIN_CLASSIC_SANTA',
@@ -255,8 +262,15 @@ export const SHELL_SKINS = {
     btnBorder: '#a16207',
     pattern: 'radial-gradient(rgba(255,255,255,0.28) 9%, transparent 11%)',
     patternSize: '26px 26px',
-    overlayImg: './skins/classic-santa-top.png',
+    ooverlayImg: './skins/classic-santa-top.png',
     lcdBgImg: './skins/classic-santa-lcd.png',
+    overlayStyle: {
+      top: '-18px',
+      width: '212px',
+      maxHeight: '96px',
+      objectFit: 'contain',
+      objectPosition: 'top center',
+    },
   },
   ADMIN_PASTEL_GOLD_WINTER: {
     id: 'ADMIN_PASTEL_GOLD_WINTER',
@@ -277,8 +291,14 @@ export const SHELL_SKINS = {
     patternSize: '28px 28px',
     overlayImg: './skins/pastel-winter-top.png',
     lcdBgImg: './skins/pastel-winter-lcd.png',
-  },
-};
+    overlayStyle: {
+      top: '-22px',
+      width: '214px',
+      maxHeight: '102px',
+      objectFit: 'contain',
+      objectPosition: 'top center',
+    },
+  },}
 
 const MENU_ICONS = [
   { id: 'FEED', icon: '🍖', label: '식사' },
@@ -322,14 +342,18 @@ export default function TamagotchiShell({
         <img
           src={skin.overlayImg}
           alt=""
-          onError={(e) => (e.currentTarget.style.display = 'none')}
+          aria-hidden="true"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
           style={{
             position: 'absolute',
-            top: '-24px',          // 모자/귀가 본체 위로 튀어나오도록 조절
+            top: '-20px',
             left: '50%',
             transform: 'translateX(-50%)',
-            width: '244px',        // 셸 너비(236px)보다 약간 여유 있게
+            width: '214px',
             height: 'auto',
+            objectFit: 'contain',
             pointerEvents: 'none',
             zIndex: 4,
           }}
