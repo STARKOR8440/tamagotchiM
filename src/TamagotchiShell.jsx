@@ -199,7 +199,6 @@ export const SHELL_SKINS = {
     pattern: 'repeating-linear-gradient(90deg, rgba(37,99,235,0.12) 0px, rgba(37,99,235,0.12) 8px, transparent 8px, transparent 24px)',
     patternSize: '32px 32px',
   },
-  // 5번째 시크릿 스킨: 피너츠 스누피 에디션 (7386.jpg 기반)
   SECRET_PEANUTS: {
     id: 'SECRET_PEANUTS',
     name: '피너츠 에디션',
@@ -217,6 +216,62 @@ export const SHELL_SKINS = {
     pattern: 'radial-gradient(rgba(255,255,255,0.35) 12%, transparent 13%)',
     patternSize: '34px 34px',
   },
+
+  // 관리자 모드 전용 3종 스킨 (일반 상점 비노출)
+  ADMIN_MIFFY_TANGERINE: {
+    id: 'ADMIN_MIFFY_TANGERINE',
+    name: '미피 × 귤',
+    price: 0,
+    adminOnly: true,
+    charm: '🍊',
+    bodyBg: 'linear-gradient(165deg, #fffdf9 0%, #fff4e4 58%, #fde3c4 100%)',
+    border: '#f97316',
+    antenna: '#fb923c',
+    irPort: '#ea580c',
+    bezelBg: '#ffedd5',
+    bezelBorder: '#f97316',
+    lcdBg: 'linear-gradient(180deg, #fffaf0 0%, #fef3c7 62%, #fde68a 100%)',
+    btnColor: '#fdba74',
+    btnBorder: '#ea580c',
+    pattern: 'radial-gradient(rgba(251,146,60,0.22) 10%, transparent 12%)',
+    patternSize: '28px 28px',
+  },
+  ADMIN_CLASSIC_SANTA: {
+    id: 'ADMIN_CLASSIC_SANTA',
+    name: '클래식 산타',
+    price: 0,
+    adminOnly: true,
+    charm: '🔔',
+    bodyBg: 'linear-gradient(165deg, #ef4444 0%, #dc2626 56%, #991b1b 100%)',
+    border: '#f8fafc',
+    antenna: '#dc2626',
+    irPort: '#15803d',
+    bezelBg: '#fef2f2',
+    bezelBorder: '#15803d',
+    lcdBg: 'linear-gradient(180deg, #fffbeb 0%, #fef3c7 62%, #fde68a 100%)',
+    btnColor: '#facc15',
+    btnBorder: '#a16207',
+    pattern: 'radial-gradient(rgba(255,255,255,0.28) 9%, transparent 11%)',
+    patternSize: '26px 26px',
+  },
+  ADMIN_PASTEL_GOLD_WINTER: {
+    id: 'ADMIN_PASTEL_GOLD_WINTER',
+    name: '파스텔 × 골드 겨울',
+    price: 0,
+    adminOnly: true,
+    charm: '⭐',
+    bodyBg: 'linear-gradient(165deg, #f0f9ff 0%, #fdf2f8 52%, #fefce8 100%)',
+    border: '#e2e8f0',
+    antenna: '#bae6fd',
+    irPort: '#eab308',
+    bezelBg: '#fce7f3',
+    bezelBorder: '#eab308',
+    lcdBg: 'linear-gradient(180deg, #f8fafc 0%, #eff6ff 60%, #fefce8 100%)',
+    btnColor: '#fef08a',
+    btnBorder: '#ca8a04',
+    pattern: 'radial-gradient(rgba(234,179,8,0.22) 9%, transparent 11%)',
+    patternSize: '28px 28px',
+  },
 };
 
 const MENU_ICONS = [
@@ -229,7 +284,8 @@ const MENU_ICONS = [
 ];
 
 export default function TamagotchiShell({
-  skinKey,
+  skinKey = pet.skin,
+  isAdminMode = devUnlocked,
   coins = 0,
   isSleeping = false,
   selectedMenuIdx,
@@ -239,7 +295,9 @@ export default function TamagotchiShell({
   onSelectMenu,
   children,
 }) {
-  const skin = SHELL_SKINS[skinKey] || SHELL_SKINS.SODA_BLUE;
+  const candidateSkin = SHELL_SKINS[skinKey] || SHELL_SKINS.SODA_BLUE;
+  const skin = candidateSkin.adminOnly && !isAdminMode ? SHELL_SKINS.SODA_BLUE : candidateSkin;
+  const activeKey = skin.id;
 
   return (
     <div
@@ -254,7 +312,7 @@ export default function TamagotchiShell({
       }}
     >
       {/* 그로구 에디션 전용 바디 외부 돌출 귀 몰드 */}
-      {skinKey === 'SECRET_GROGU' && (
+      {activeKey === 'SECRET_GROGU' && (
         <>
           <div
             style={{
@@ -305,20 +363,33 @@ export default function TamagotchiShell({
         }}
       />
 
-      {/* 우측 상단 볼체인 고리 */}
+      {/* 우측 상단 볼체인 고리 + 관리자 스킨 참 */}
       <div
         style={{
           position: 'absolute',
           top: '8px',
           right: '36px',
-          width: '18px',
-          height: '18px',
-          borderRadius: '50%',
-          border: '3px solid #cbd5e1',
-          background: 'rgba(255,255,255,0.4)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '2px',
           zIndex: 1,
         }}
-      />
+      >
+        {skin.charm && (
+          <span style={{ fontSize: '12px', lineHeight: 1 }} title={skin.name}>
+            {skin.charm}
+          </span>
+        )}
+        <div
+          style={{
+            width: '18px',
+            height: '18px',
+            borderRadius: '50%',
+            border: '3px solid #cbd5e1',
+            background: 'rgba(255,255,255,0.4)',
+          }}
+        />
+      </div>
 
       {/* 달걀형 메인 바디 */}
       <div
@@ -343,32 +414,68 @@ export default function TamagotchiShell({
           zIndex: 2,
         }}
       >
-        {/* 피너츠 에디션(SECRET_PEANUTS) 전용 커스텀 코믹 아트 오버레이 */}
-        {skinKey === 'SECRET_PEANUTS' && (
+        {/* 관리자 1. 미피 × 귤 본체 디테일 */}
+        {activeKey === 'ADMIN_MIFFY_TANGERINE' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
-            {/* 중앙 크림 화이트 원형 일러스트 패널 */}
+            <ellipse cx="118" cy="146" rx="94" ry="114" fill="#fffaf2" stroke="#fb923c" strokeWidth="2" strokeDasharray="5 4" />
+            <circle cx="118" cy="36" r="10" fill="#fb923c" stroke="#ea580c" strokeWidth="1.5" />
+            <ellipse cx="122" cy="25" rx="6" ry="3" fill="#16a34a" transform="rotate(-20 122 25)" />
+            <circle cx="32" cy="120" r="5" fill="#fb923c" opacity="0.55" />
+            <circle cx="204" cy="120" r="5" fill="#fb923c" opacity="0.55" />
+            <circle cx="36" cy="186" r="5" fill="#fb923c" opacity="0.55" />
+            <circle cx="200" cy="186" r="5" fill="#fb923c" opacity="0.55" />
+          </svg>
+        )}
+
+        {/* 관리자 2. 클래식 산타 본체 디테일 */}
+        {activeKey === 'ADMIN_CLASSIC_SANTA' && (
+          <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
+            <path d="M 24 58 Q 118 76 212 58 L 212 72 Q 118 90 24 72 Z" fill="#ffffff" opacity="0.92" />
+            <circle cx="182" cy="56" r="4" fill="#dc2626" />
+            <circle cx="188" cy="59" r="4" fill="#dc2626" />
+            <ellipse cx="179" cy="61" r="5" ry="2.5" fill="#15803d" />
+            <rect x="26" y="232" width="184" height="12" fill="#1e293b" opacity="0.88" />
+            <rect x="104" y="229" width="28" height="18" rx="3" fill="none" stroke="#facc15" strokeWidth="3" />
+          </svg>
+        )}
+
+        {/* 관리자 3. 파스텔 × 골드 겨울 본체 디테일 */}
+        {activeKey === 'ADMIN_PASTEL_GOLD_WINTER' && (
+          <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
+            <g stroke="#eab308" strokeWidth="1.4" opacity="0.7">
+              <line x1="118" y1="22" x2="118" y2="38" />
+              <line x1="110" y1="30" x2="126" y2="30" />
+              <line x1="112" y1="24" x2="124" y2="36" />
+              <line x1="124" y1="24" x2="112" y2="36" />
+            </g>
+            <polygon points="34,132 37,139 44,142 37,145 34,152 31,145 24,142 31,139" fill="#eab308" opacity="0.65" />
+            <polygon points="202,132 205,139 212,142 205,145 202,152 199,145 192,142 199,139" fill="#eab308" opacity="0.65" />
+            <circle cx="52" cy="218" r="3" fill="#ffffff" opacity="0.85" />
+            <circle cx="184" cy="218" r="3" fill="#ffffff" opacity="0.85" />
+          </svg>
+        )}
+
+        {/* 피너츠 에디션(SECRET_PEANUTS) 전용 커스텀 코믹 아트 오버레이 */}
+        {activeKey === 'SECRET_PEANUTS' && (
+          <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <ellipse cx="118" cy="146" rx="94" ry="114" fill="#fffbeb" stroke="#d97706" strokeWidth="2.5" />
-            {/* 상단 스누피 & 우드스탁 스케치 포인트 */}
             <ellipse cx="136" cy="54" rx="14" ry="9" fill="#ffffff" stroke="#1e293b" strokeWidth="1.8" />
             <ellipse cx="147" cy="57" rx="4.5" ry="8" fill="#1e293b" transform="rotate(15 147 57)" />
             <circle cx="123" cy="52" r="2.2" fill="#1e293b" />
-            {/* 좌측 우드스탁 */}
             <circle cx="94" cy="54" r="5" fill="#facc15" stroke="#1e293b" strokeWidth="1.4" />
             <path d="M 91 48 L 93 43 M 95 48 L 98 44" stroke="#1e293b" strokeWidth="1.4" />
-            {/* 좌우 코믹 캐릭터 실루엣 라인 */}
             <circle cx="34" cy="126" r="10" fill="none" stroke="#1e293b" strokeWidth="1.5" />
             <path d="M 28 124 Q 34 129 40 124" fill="none" stroke="#1e293b" strokeWidth="1.4" />
             <circle cx="34" cy="176" r="10" fill="none" stroke="#1e293b" strokeWidth="1.5" />
             <path d="M 29 175 Q 34 180 39 175" fill="none" stroke="#1e293b" strokeWidth="1.4" />
             <circle cx="202" cy="126" r="10" fill="none" stroke="#1e293b" strokeWidth="1.5" />
             <circle cx="202" cy="176" r="10" fill="none" stroke="#1e293b" strokeWidth="1.5" />
-            {/* 하단 스누피 빨간 지붕 포인트 */}
             <polygon points="84,258 152,258 144,244 92,244" fill="#ef4444" stroke="#1e293b" strokeWidth="1.5" />
           </svg>
         )}
 
         {/* 기존 시크릿 스킨 4종 커스텀 아트 오버레이 */}
-        {skinKey === 'SECRET_TOYSTORY' && (
+        {activeKey === 'SECRET_TOYSTORY' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <ellipse cx="42" cy="70" rx="22" ry="11" fill="#ffffff" opacity="0.9" />
             <circle cx="34" cy="64" r="9" fill="#ffffff" opacity="0.9" />
@@ -382,7 +489,7 @@ export default function TamagotchiShell({
           </svg>
         )}
 
-        {skinKey === 'SECRET_GROGU' && (
+        {activeKey === 'SECRET_GROGU' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <circle cx="96" cy="48" r="7" fill="#0f172a" />
             <circle cx="94" cy="46" r="2.2" fill="#ffffff" />
@@ -393,7 +500,7 @@ export default function TamagotchiShell({
           </svg>
         )}
 
-        {skinKey === 'SECRET_KITTY' && (
+        {activeKey === 'SECRET_KITTY' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <ellipse cx="176" cy="44" rx="14" ry="10" fill="#ef4444" stroke="#991b1b" strokeWidth="1.8" transform="rotate(-20 176 44)" />
             <ellipse cx="196" cy="52" rx="14" ry="10" fill="#ef4444" stroke="#991b1b" strokeWidth="1.8" transform="rotate(-20 196 52)" />
@@ -405,7 +512,7 @@ export default function TamagotchiShell({
           </svg>
         )}
 
-        {skinKey === 'SECRET_R2D2' && (
+        {activeKey === 'SECRET_R2D2' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <rect x="20" y="38" width="196" height="16" rx="4" fill="#1d4ed8" />
             <circle cx="118" cy="46" r="10" fill="#0f172a" stroke="#94a3b8" strokeWidth="2.2" />
@@ -418,7 +525,7 @@ export default function TamagotchiShell({
         )}
 
         {/* 기존 일반 커스텀 아트 오버레이 5종 */}
-        {skinKey === 'PINK_ICE' && (
+        {activeKey === 'PINK_ICE' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <polygon points="34,42 74,26 84,56 42,74" fill="#fbcfe8" opacity="0.68" />
             <polygon points="154,28 198,46 186,82 146,62" fill="#bae6fd" opacity="0.68" />
@@ -429,7 +536,7 @@ export default function TamagotchiShell({
           </svg>
         )}
 
-        {skinKey === 'GRAPE_JELLY' && (
+        {activeKey === 'GRAPE_JELLY' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <polygon points="96,4 102,15 114,8 109,20 120,24 108,28 112,38 101,31 94,39 95,27 83,24 94,18" fill="#2563eb" />
             <path d="M 10 205 Q 118 228 226 205 L 226 284 L 10 284 Z" fill="#ffffff" />
@@ -437,7 +544,7 @@ export default function TamagotchiShell({
           </svg>
         )}
 
-        {skinKey === 'CLEAR_90S' && (
+        {activeKey === 'CLEAR_90S' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <path d="M 18 76 Q 118 96 218 76 L 218 0 L 18 0 Z" fill="rgba(226, 232, 240, 0.86)" />
             <polygon points="16,74 74,104 68,112 12,82" fill="#facc15" />
@@ -447,7 +554,7 @@ export default function TamagotchiShell({
           </svg>
         )}
 
-        {skinKey === 'ANGEL_GARDEN' && (
+        {activeKey === 'ANGEL_GARDEN' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <path d="M 48 64 Q 118 28 188 64" fill="none" stroke="#a5f3fc" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
             <path d="M 38 112 C 14 102, 8 122, 24 130 C 12 136, 16 148, 32 146 C 24 154, 32 162, 42 154 Z" fill="#ffffff" stroke="#bae6fd" strokeWidth="1.5" />
@@ -457,7 +564,7 @@ export default function TamagotchiShell({
           </svg>
         )}
 
-        {skinKey === 'COMIC_POP' && (
+        {activeKey === 'COMIC_POP' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
             <polygon points="55,10 180,10 172,72 64,72" fill="#ef4444" stroke="#0f172a" strokeWidth="2.5" />
             <polygon points="4,105 52,98 52,188 4,195" fill="#2563eb" stroke="#0f172a" strokeWidth="2.5" />
@@ -468,11 +575,11 @@ export default function TamagotchiShell({
         )}
 
         {/* 상단 적외선 포트 */}
-        {skinKey === 'CLEAR_90S' ? (
+        {activeKey === 'CLEAR_90S' ? (
           <div style={{ fontSize: '11px', fontWeight: '900', color: '#0369a1', textShadow: '0 1px 0 #ffffff', letterSpacing: '1.5px', marginBottom: '1px', position: 'relative', zIndex: 2 }}>
             1996
           </div>
-        ) : skinKey === 'SECRET_PEANUTS' ? (
+        ) : activeKey === 'SECRET_PEANUTS' ? (
           <div
             style={{
               background: '#1e293b',
@@ -510,19 +617,21 @@ export default function TamagotchiShell({
         {/* 로고 */}
         <div
           style={{
-            fontSize: skinKey === 'CLEAR_90S' ? '14px' : '12px',
+            fontSize: activeKey === 'CLEAR_90S' ? '14px' : '12px',
             fontWeight: '900',
             fontStyle: 'italic',
             color:
-              skinKey === 'CLEAR_90S' || skinKey === 'SECRET_KITTY'
+              activeKey === 'CLEAR_90S' || activeKey === 'SECRET_KITTY'
                 ? '#ec4899'
-                : skinKey === 'SECRET_PEANUTS'
+                : activeKey === 'SECRET_PEANUTS'
                 ? '#1e293b'
+                : activeKey === 'ADMIN_MIFFY_TANGERINE'
+                ? '#ea580c'
                 : '#fff',
             textShadow:
-              skinKey === 'SECRET_KITTY'
+              activeKey === 'SECRET_KITTY'
                 ? '0 1.5px 0 #ffffff, -1px -1px 0 #f43f5e, 1px -1px 0 #f43f5e'
-                : skinKey === 'SECRET_PEANUTS'
+                : activeKey === 'SECRET_PEANUTS' || activeKey === 'ADMIN_MIFFY_TANGERINE'
                 ? '0 1px 0 #ffffff, -1px -1px 0 #ffffff, 1px -1px 0 #ffffff'
                 : '0 1.5px 0 #1e3a8a, -1px -1px 0 #1e3a8a, 1px -1px 0 #1e3a8a, -1px 1px 0 #1e3a8a',
             letterSpacing: '0.3px',
@@ -533,31 +642,39 @@ export default function TamagotchiShell({
             zIndex: 2,
           }}
         >
-          {skinKey === 'SECRET_TOYSTORY'
+          {activeKey === 'SECRET_TOYSTORY'
             ? 'TOY STORY'
-            : skinKey === 'SECRET_GROGU'
+            : activeKey === 'SECRET_GROGU'
             ? 'STAR WARS'
-            : skinKey === 'SECRET_KITTY'
+            : activeKey === 'SECRET_KITTY'
             ? 'HELLO KITTY'
-            : skinKey === 'SECRET_R2D2'
+            : activeKey === 'SECRET_R2D2'
             ? 'R2-D2'
-            : skinKey === 'SECRET_PEANUTS'
+            : activeKey === 'SECRET_PEANUTS'
             ? 'SNOOPY'
+            : activeKey === 'ADMIN_MIFFY_TANGERINE'
+            ? 'MIFFY × TANGERINE'
+            : activeKey === 'ADMIN_CLASSIC_SANTA'
+            ? 'CLASSIC SANTA'
+            : activeKey === 'ADMIN_PASTEL_GOLD_WINTER'
+            ? 'PASTEL & GOLD'
             : 'Tamagotchi'}
-          {skinKey !== 'CLEAR_90S' && (
+          {activeKey !== 'CLEAR_90S' && (
             <div
               style={{
                 fontSize: '7.5px',
                 letterSpacing: '1.2px',
                 color:
-                  skinKey === 'SECRET_KITTY'
+                  activeKey === 'SECRET_KITTY'
                     ? '#ef4444'
-                    : skinKey === 'SECRET_PEANUTS'
+                    : activeKey === 'SECRET_PEANUTS' || activeKey === 'ADMIN_MIFFY_TANGERINE'
                     ? '#dc2626'
+                    : activeKey === 'ADMIN_PASTEL_GOLD_WINTER'
+                    ? '#a16207'
                     : '#fef08a',
               }}
             >
-              {skin.isSecret ? 'SECRET EDITION' : 'CONNECTION'}
+              {skin.adminOnly ? 'ADMIN SPECIAL' : skin.isSecret ? 'SECRET EDITION' : 'CONNECTION'}
             </div>
           )}
         </div>
@@ -598,6 +715,46 @@ export default function TamagotchiShell({
               overflow: 'hidden',
             }}
           >
+            {/* 화려하지 않은 은은한 화면 배경 장식 테마 */}
+            {!isSleeping && skin.adminOnly && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  pointerEvents: 'none',
+                  zIndex: 0,
+                  fontSize: '9px',
+                  opacity: 0.24,
+                }}
+              >
+                {activeKey === 'ADMIN_MIFFY_TANGERINE' && (
+                  <>
+                    <span style={{ position: 'absolute', top: '16px', left: '4px' }}>🍊</span>
+                    <span style={{ position: 'absolute', top: '18px', right: '4px' }}>🍃</span>
+                    <span style={{ position: 'absolute', bottom: '16px', left: '5px' }}>🍊</span>
+                    <span style={{ position: 'absolute', bottom: '16px', right: '5px' }}>🍊</span>
+                  </>
+                )}
+                {activeKey === 'ADMIN_CLASSIC_SANTA' && (
+                  <>
+                    <span style={{ position: 'absolute', top: '16px', left: '4px' }}>❄️</span>
+                    <span style={{ position: 'absolute', top: '17px', right: '4px' }}>🎄</span>
+                    <span style={{ position: 'absolute', bottom: '16px', left: '5px' }}>❄️</span>
+                    <span style={{ position: 'absolute', bottom: '16px', right: '5px' }}>🎁</span>
+                  </>
+                )}
+                {activeKey === 'ADMIN_PASTEL_GOLD_WINTER' && (
+                  <>
+                    <span style={{ position: 'absolute', top: '16px', left: '5px' }}>✦</span>
+                    <span style={{ position: 'absolute', top: '18px', right: '5px' }}>❄️</span>
+                    <span style={{ position: 'absolute', bottom: '16px', left: '5px' }}>❄️</span>
+                    <span style={{ position: 'absolute', bottom: '16px', right: '5px' }}>✦</span>
+                  </>
+                )}
+              </div>
+            )}
+
             {/* 상단 6개 메뉴 아이콘 */}
             <div
               style={{
@@ -605,6 +762,8 @@ export default function TamagotchiShell({
                 justifyContent: 'space-between',
                 borderBottom: '1px dashed rgba(30,41,59,0.25)',
                 paddingBottom: '2px',
+                position: 'relative',
+                zIndex: 1,
               }}
             >
               {MENU_ICONS.map((m, idx) => {
@@ -641,6 +800,7 @@ export default function TamagotchiShell({
                 alignItems: 'center',
                 justifyContent: 'center',
                 position: 'relative',
+                zIndex: 1,
               }}
             >
               {children}
@@ -657,6 +817,8 @@ export default function TamagotchiShell({
                 fontSize: '8.5px',
                 fontWeight: '800',
                 color: '#1e293b',
+                position: 'relative',
+                zIndex: 1,
               }}
             >
               <span>
