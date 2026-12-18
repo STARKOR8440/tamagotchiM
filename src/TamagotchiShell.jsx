@@ -414,47 +414,70 @@ export default function TamagotchiShell({
           zIndex: 2,
         }}
       >
-        {/* 관리자 1. 미피 × 귤 본체 디테일 */}
+        {/* 관리자 1. 미피 × 귤 본체 디테일 강화 */}
         {activeKey === 'ADMIN_MIFFY_TANGERINE' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
-            <ellipse cx="118" cy="146" rx="94" ry="114" fill="#fffaf2" stroke="#fb923c" strokeWidth="2" strokeDasharray="5 4" />
-            <circle cx="118" cy="36" r="10" fill="#fb923c" stroke="#ea580c" strokeWidth="1.5" />
-            <ellipse cx="122" cy="25" rx="6" ry="3" fill="#16a34a" transform="rotate(-20 122 25)" />
-            <circle cx="32" cy="120" r="5" fill="#fb923c" opacity="0.55" />
-            <circle cx="204" cy="120" r="5" fill="#fb923c" opacity="0.55" />
-            <circle cx="36" cy="186" r="5" fill="#fb923c" opacity="0.55" />
-            <circle cx="200" cy="186" r="5" fill="#fb923c" opacity="0.55" />
+            <path
+              d="M 38 72 Q 118 54 198 72"
+              fill="none"
+              stroke="#fb923c"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="6 4"
+            />
+            <ellipse cx="118" cy="148" rx="95" ry="115" fill="#fffaf2" stroke="#f97316" strokeWidth="2" strokeDasharray="5 4" />
+            <circle cx="118" cy="34" r="10.5" fill="#fb923c" stroke="#ea580c" strokeWidth="1.6" />
+            <path d="M 113 31 Q 118 35 123 31" fill="none" stroke="#ea580c" strokeWidth="1.2" />
+            <ellipse cx="123" cy="23" rx="6.5" ry="3" fill="#16a34a" transform="rotate(-22 123 23)" />
+            <circle cx="30" cy="112" r="5.5" fill="#fb923c" opacity="0.75" />
+            <ellipse cx="33" cy="106" rx="4" ry="2" fill="#16a34a" transform="rotate(-18 33 106)" opacity="0.8" />
+            <circle cx="206" cy="112" r="5.5" fill="#fb923c" opacity="0.75" />
+            <ellipse cx="209" cy="106" rx="4" ry="2" fill="#16a34a" transform="rotate(18 209 106)" opacity="0.8" />
+            <circle cx="34" cy="192" r="5.5" fill="#fb923c" opacity="0.75" />
+            <circle cx="202" cy="192" r="5.5" fill="#fb923c" opacity="0.75" />
           </svg>
         )}
 
-        {/* 관리자 2. 클래식 산타 본체 디테일 */}
+        {/* 관리자 2. 클래식 산타 본체 디테일 강화 */}
         {activeKey === 'ADMIN_CLASSIC_SANTA' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
-            <path d="M 24 58 Q 118 76 212 58 L 212 72 Q 118 90 24 72 Z" fill="#ffffff" opacity="0.92" />
-            <circle cx="182" cy="56" r="4" fill="#dc2626" />
-            <circle cx="188" cy="59" r="4" fill="#dc2626" />
-            <ellipse cx="179" cy="61" r="5" ry="2.5" fill="#15803d" />
-            <rect x="26" y="232" width="184" height="12" fill="#1e293b" opacity="0.88" />
-            <rect x="104" y="229" width="28" height="18" rx="3" fill="none" stroke="#facc15" strokeWidth="3" />
+            <path
+              d="M 22 56 Q 70 72 118 64 Q 166 56 214 58 L 214 74 Q 166 72 118 80 Q 70 88 22 72 Z"
+              fill="#ffffff"
+              opacity="0.95"
+            />
+            <circle cx="182" cy="57" r="4.2" fill="#dc2626" />
+            <circle cx="188" cy="60" r="4.2" fill="#dc2626" />
+            <ellipse cx="177" cy="62" r="5.5" ry="2.6" fill="#15803d" />
+            <ellipse cx="184" cy="64" r="5.5" ry="2.6" fill="#16a34a" />
+            <g stroke="#ffffff" strokeWidth="1.2" opacity="0.7">
+              <line x1="28" y1="124" x2="28" y2="136" />
+              <line x1="22" y1="130" x2="34" y2="130" />
+              <line x1="208" y1="124" x2="208" y2="136" />
+              <line x1="202" y1="130" x2="214" y2="130" />
+            </g>
+            <rect x="24" y="232" width="188" height="12" fill="#1e293b" opacity="0.92" />
+            <rect x="103" y="229" width="30" height="18" rx="3" fill="none" stroke="#facc15" strokeWidth="3.2" />
           </svg>
         )}
 
-        {/* 관리자 3. 파스텔 × 골드 겨울 본체 디테일 */}
+        {/* 관리자 3. 파스텔 × 골드 겨울 본체 디테일 강화 */}
         {activeKey === 'ADMIN_PASTEL_GOLD_WINTER' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
-            <g stroke="#eab308" strokeWidth="1.4" opacity="0.7">
-              <line x1="118" y1="22" x2="118" y2="38" />
-              <line x1="110" y1="30" x2="126" y2="30" />
-              <line x1="112" y1="24" x2="124" y2="36" />
-              <line x1="124" y1="24" x2="112" y2="36" />
+            <g stroke="#eab308" strokeWidth="1.5" opacity="0.82">
+              <line x1="118" y1="20" x2="118" y2="38" />
+              <line x1="109" y1="29" x2="127" y2="29" />
+              <line x1="112" y1="23" x2="124" y2="35" />
+              <line x1="124" y1="23" x2="112" y2="35" />
             </g>
-            <polygon points="34,132 37,139 44,142 37,145 34,152 31,145 24,142 31,139" fill="#eab308" opacity="0.65" />
-            <polygon points="202,132 205,139 212,142 205,145 202,152 199,145 192,142 199,139" fill="#eab308" opacity="0.65" />
-            <circle cx="52" cy="218" r="3" fill="#ffffff" opacity="0.85" />
-            <circle cx="184" cy="218" r="3" fill="#ffffff" opacity="0.85" />
+            <polygon points="32,124 35.5,132 44,135.5 35.5,139 32,147 28.5,139 20,135.5 28.5,132" fill="#eab308" opacity="0.72" />
+            <polygon points="204,124 207.5,132 216,135.5 207.5,139 204,147 200.5,139 192,135.5 200.5,132" fill="#eab308" opacity="0.72" />
+            <polygon points="44,196 46.5,201.5 52,204 46.5,206.5 44,212 41.5,206.5 36,204 41.5,201.5" fill="#f59e0b" opacity="0.58" />
+            <polygon points="192,196 194.5,201.5 200,204 194.5,206.5 192,212 189.5,206.5 184,204 189.5,201.5" fill="#f59e0b" opacity="0.58" />
+            <circle cx="62" cy="224" r="3" fill="#ffffff" opacity="0.9" />
+            <circle cx="174" cy="224" r="3" fill="#ffffff" opacity="0.9" />
           </svg>
         )}
-
         {/* 피너츠 에디션(SECRET_PEANUTS) 전용 커스텀 코믹 아트 오버레이 */}
         {activeKey === 'SECRET_PEANUTS' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
