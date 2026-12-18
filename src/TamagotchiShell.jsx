@@ -9,8 +9,8 @@ export const DEFAULT_SHELL_LAYOUT = {
   lcdBox: {
     top: '44.5%',
     left: '50%',
-    width: '39.5%',
-    height: '28%',
+    width: '38%',
+    height: '26%',
     transform: 'translateX(-50%)',
   },
   lcdBgOpacity: 0.42,
