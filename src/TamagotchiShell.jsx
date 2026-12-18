@@ -379,9 +379,7 @@ function AdminSkinShellLayer({ skinKey }) {
         {flakes.map((flake, i) => (
           <Snowflake6 key={i} {...flake} stroke="#ffffff" />
         ))}
-        <path d="M 38 258 Q 124 282 210 258 L 196 278 Q 124 298 52 278 Z" fill="#3f2314" />
-        <rect x="110" y="263" width="28" height="20" rx="4" fill="none" stroke="#eab308" strokeWidth="4" />
-      </svg>
+        </svg>
     );
   }
 
