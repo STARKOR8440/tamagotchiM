@@ -7,7 +7,7 @@ export const DEFAULT_SHELL_LAYOUT = {
     aspectRatio: '4 / 5',
   },
   lcdBox: {
-    top: '44%',
+    top: '44.5%',
     left: '50%',
     width: '41.5%', // 기존 49% → 주변 베젤·거미줄 패턴이 보이도록 축소
     height: '29.5%', // 기존 33% → 상단 물결/하단 경계 노출
