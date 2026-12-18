@@ -293,23 +293,7 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 상단 니트 캡 + 토끼 귀 + 중앙 귤 (위로 당김) */}
-        <g transform="translate(0, -24)">
-          <path
-            d="M 34 92 Q 124 52 214 92 L 210 105 Q 124 73 38 105 Z"
-            fill="#ea7b24"
-            stroke="#c25912"
-            strokeWidth="2"
-          />
-          <ellipse cx="94" cy="48" rx="14" ry="26" transform="rotate(-14 94 48)" fill="#fffaf5" stroke="#e5d5c5" strokeWidth="2" />
-          <ellipse cx="95" cy="50" rx="6" ry="15" transform="rotate(-14 95 50)" fill="#f8c8c8" />
-          <ellipse cx="154" cy="48" rx="14" ry="26" transform="rotate(14 154 48)" fill="#fffaf5" stroke="#e5d5c5" strokeWidth="2" />
-          <ellipse cx="153" cy="50" rx="6" ry="15" transform="rotate(14 153 50)" fill="#f8c8c8" />
-          <circle cx="124" cy="57" r="15.5" fill="#f97316" stroke="#c2410c" strokeWidth="2" />
-          <path d="M 124 42 Q 134 30 143 36 Q 134 45 124 42 Z" fill="#22c55e" />
-        </g>
-
-        {/* 측면·하단 귤 모티프 */}
+        {/* 측면·하단 귤 모티프만 유지 */}
         {[
           [26, 198], [222, 198], [36, 242], [212, 242], [124, 276],
         ].map(([cx, cy], idx) => (
@@ -328,30 +312,7 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 산타 모자 상단 + 화이트 퍼 + 호랑가시나무 + 골드 벨 (위로 당김) */}
-        <g transform="translate(0, -30)">
-          <path d="M 64 74 Q 124 22 190 68 L 180 88 L 66 88 Z" fill="#dc2626" />
-          <path
-            d="M 36 95 Q 124 58 214 92 Q 201 112 175 103 Q 124 85 47 110 Z"
-            fill="#ffffff"
-            stroke="#e2e8f0"
-            strokeWidth="1.5"
-          />
-          <g transform="translate(166, 66)">
-            <ellipse cx="-7" cy="2" rx="11" ry="5.5" transform="rotate(-28 -7 2)" fill="#15803d" />
-            <ellipse cx="8" cy="3" rx="11" ry="5.5" transform="rotate(24 8 3)" fill="#16a34a" />
-            <circle cx="0" cy="4" r="4.5" fill="#dc2626" />
-            <circle cx="-5" cy="8" r="4.2" fill="#ef4444" />
-            <circle cx="5" cy="8" r="4.2" fill="#b91c1c" />
-          </g>
-          <g transform="translate(206, 108)">
-            <path d="M -8 -14 Q 0 -22 8 -14 L 12 8 L -12 8 Z" fill="#facc15" stroke="#a16207" strokeWidth="1.6" />
-            <circle cx="0" cy="10" r="3.5" fill="#ca8a04" />
-            <path d="M -10 -12 L 10 -12" stroke="#dc2626" strokeWidth="4" strokeLinecap="round" />
-          </g>
-        </g>
-
-        {/* 측면 눈송이 + 하단 벨트 & 골드 버클 */}
+        {/* 측면 눈송이 + 하단 벨트 & 골드 버클만 유지 */}
         {[
           [28, 152, 11], [220, 152, 11], [24, 214, 13], [224, 214, 13],
         ].map(([x, y, r], i) => (
