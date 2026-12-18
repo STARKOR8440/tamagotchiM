@@ -1,18 +1,23 @@
 import React from 'react';
 
 export const DEFAULT_SHELL_LAYOUT = {
+  shellSize: {
+    width: 'min(340px, 86vw)',
+    height: 'auto',
+    aspectRatio: '4 / 5',
+  },
   lcdBox: {
-    top: '44%',
+    top: '43.5%',
     left: '50%',
-    width: '43%',
-    height: '31%',
+    width: '49%',
+    height: '33%',
     transform: 'translateX(-50%)',
   },
   lcdBgOpacity: 0.36,
   btnBox: {
-    a: { left: '34%', top: '79%', width: '12%', height: '10%' },
-    b: { left: '44%', top: '81%', width: '12%', height: '10%' },
-    c: { left: '54%', top: '79%', width: '12%', height: '10%' },
+    a: { left: '31.5%', top: '78.5%', width: '14%', height: '10.5%' },
+    b: { left: '43%', top: '80.5%', width: '14%', height: '10.5%' },
+    c: { left: '54.5%', top: '78.5%', width: '14%', height: '10.5%' },
   },
 };
 
@@ -417,12 +422,15 @@ export default function TamagotchiShell({
   );
 
   if (isImageShell) {
+    const shellSize = skin.shellSize || DEFAULT_SHELL_LAYOUT.shellSize;
+
     return (
       <div
         style={{
           position: 'relative',
-          width: '248px',
-          height: '305px',
+          width: shellSize.width,
+          height: shellSize.height,
+          aspectRatio: shellSize.aspectRatio,
           userSelect: 'none',
         }}
       >
@@ -450,7 +458,7 @@ export default function TamagotchiShell({
           style={{
             position: 'absolute',
             ...layout.lcdBox,
-            borderRadius: '8px',
+            borderRadius: '10px',
             overflow: 'hidden',
             outline: debugHitboxes ? '1px dashed #ef4444' : 'none',
             zIndex: 2,
