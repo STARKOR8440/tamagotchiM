@@ -294,7 +294,7 @@ function AdminSkinShellLayer({ skinKey }) {
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
         {[
-          [26, 198], [222, 198], [36, 242], [212, 242], [124, 276],
+          [26, 198], [222, 198], [36, 242], [212, 242], [124, 279],
         ].map(([cx, cy], idx) => (
           <g key={idx} transform={`translate(${cx}, ${cy})`}>
             <circle r="7.5" fill="#fb923c" stroke="#ea580c" strokeWidth="1.2" />
@@ -333,8 +333,9 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
+        {/* 상단 눈송이는 로고(y≈65~95)를 피해서 위쪽 아치에만 배치 */}
         {[
-          [124, 34, 14], [88, 46, 10], [160, 46, 10], [34, 198, 12], [214, 198, 12],
+          [124, 24, 10], [88, 34, 8], [160, 34, 8], [32, 198, 10], [216, 198, 10],
         ].map(([x, y, r], i) => (
           <g key={i} transform={`translate(${x}, ${y})`} stroke="#d4af37" strokeWidth="1.5" opacity="0.85">
             <line x1={-r} y1="0" x2={r} y2="0" />
@@ -343,10 +344,11 @@ function AdminSkinShellLayer({ skinKey }) {
             <line x1={-r * 0.7} y1={r * 0.7} x2={r * 0.7} y2={-r * 0.7} />
           </g>
         ))}
-        <path d="M 186 58 Q 214 74 222 108" fill="none" stroke="#d4af37" strokeWidth="2" strokeDasharray="3 2" />
-        <circle cx="215" cy="100" r="4.5" fill="#fffdf9" stroke="#e2e8f0" strokeWidth="1" />
+        {/* 우측 별 참을 셸 곡선 쪽으로 밀착 */}
+        <path d="M 182 54 Q 204 72 210 100" fill="none" stroke="#d4af37" strokeWidth="1.8" strokeDasharray="3 2" />
+        <circle cx="204" cy="94" r="4" fill="#fffdf9" stroke="#e2e8f0" strokeWidth="1" />
         <polygon
-          points="226,104 231,115 243,116 234,123 237,135 226,128 215,135 218,123 209,116 221,115"
+          points="214,98 218,108 229,109 221,115 223,126 214,120 205,126 207,115 199,109 210,108"
           fill="#eab308"
           stroke="#a16207"
           strokeWidth="1"
