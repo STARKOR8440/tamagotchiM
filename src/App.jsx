@@ -1596,19 +1596,6 @@ export default function App() {
             zIndex: 20,
           }}
         >
-          {ADMIN_SKIN_KEYS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => activateAdminSkin(key)}
-              style={{
-                ...devBtnStyle,
-                background: pet.skin === key ? '#16a34a' : '#7c3aed',
-              }}
-            >
-              {SHELL_SKINS[key]?.charm} {SHELL_SKINS[key]?.name}
-            </button>
-          ))}
           <button
             type="button"
             onClick={() => {
