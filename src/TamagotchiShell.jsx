@@ -284,8 +284,8 @@ const MENU_ICONS = [
 ];
 
 export default function TamagotchiShell({
-  skinKey = pet.skin,
-  isAdminMode = devUnlocked,
+  skinKey,
+  isAdminMode = false,
   coins = 0,
   isSleeping = false,
   selectedMenuIdx,

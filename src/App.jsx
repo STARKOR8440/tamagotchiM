@@ -28,20 +28,6 @@ const ADMIN_SKIN_KEYS = [
   'ADMIN_CLASSIC_SANTA',
   'ADMIN_PASTEL_GOLD_WINTER',
 ];
-
-const activateAdminSkin = (skinKey) => {
-  if (!devUnlocked) return;
-  const skinInfo = SHELL_SKINS[skinKey];
-  if (!skinInfo) return;
-  sfx.confirm();
-  setPet((p) => ({
-    ...p,
-    skin: skinKey,
-    unlockedSkins: Array.from(new Set([...(p.unlockedSkins || ['SODA_BLUE']), skinKey])),
-  }));
-  triggerReaction(`관리자 스킨: ${skinInfo.name} 🎨`);
-};
-
 const FOOD_MENU = [
   // 1페이지: 식사류
   {
@@ -403,6 +389,18 @@ export default function App() {
       }
     }
   };
+    const activateAdminSkin = (skinKey) => {
+        if (!devUnlocked) return;
+        const skinInfo = SHELL_SKINS[skinKey];
+        if (!skinInfo) return;
+        sfx.confirm();
+        setPet((p) => ({
+          ...p,
+          skin: skinKey,
+          unlockedSkins: Array.from(new Set([...(p.unlockedSkins || ['SODA_BLUE']), skinKey])),
+        }));
+        triggerReaction(`관리자 스킨: ${skinInfo.name} 🎨`);
+      };
 
   const applyEvolvedState = (prev, nextSpeciesId) => {
     const evolvedSpec = SPECIES[nextSpeciesId] || SPECIES.ADULT_MAMETCHI;
@@ -1128,6 +1126,7 @@ export default function App() {
         >
           <TamagotchiShell
             skinKey={pet.skin}
+            isAdminMode={devUnlocked}
             coins={pet.coins}
             isSleeping={isSleeping}
             selectedMenuIdx={selectedMenuIdx}
