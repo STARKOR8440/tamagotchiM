@@ -293,19 +293,21 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 상단 니트 캡 + 토끼 귀 + 중앙 귤 */}
-        <path
-          d="M 30 92 Q 124 46 218 92 L 214 108 Q 124 72 34 108 Z"
-          fill="#ea7b24"
-          stroke="#c25912"
-          strokeWidth="2"
-        />
-        <ellipse cx="94" cy="48" rx="14" ry="27" transform="rotate(-14 94 48)" fill="#fffaf5" stroke="#e5d5c5" strokeWidth="2" />
-        <ellipse cx="95" cy="50" rx="6" ry="16" transform="rotate(-14 95 50)" fill="#f8c8c8" />
-        <ellipse cx="154" cy="48" rx="14" ry="27" transform="rotate(14 154 48)" fill="#fffaf5" stroke="#e5d5c5" strokeWidth="2" />
-        <ellipse cx="153" cy="50" rx="6" ry="16" transform="rotate(14 153 50)" fill="#f8c8c8" />
-        <circle cx="124" cy="57" r="16" fill="#f97316" stroke="#c2410c" strokeWidth="2" />
-        <path d="M 124 41 Q 134 29 143 35 Q 134 44 124 41 Z" fill="#22c55e" />
+        {/* 상단 니트 캡 + 토끼 귀 + 중앙 귤 (위로 당김) */}
+        <g transform="translate(0, -24)">
+          <path
+            d="M 34 92 Q 124 52 214 92 L 210 105 Q 124 73 38 105 Z"
+            fill="#ea7b24"
+            stroke="#c25912"
+            strokeWidth="2"
+          />
+          <ellipse cx="94" cy="48" rx="14" ry="26" transform="rotate(-14 94 48)" fill="#fffaf5" stroke="#e5d5c5" strokeWidth="2" />
+          <ellipse cx="95" cy="50" rx="6" ry="15" transform="rotate(-14 95 50)" fill="#f8c8c8" />
+          <ellipse cx="154" cy="48" rx="14" ry="26" transform="rotate(14 154 48)" fill="#fffaf5" stroke="#e5d5c5" strokeWidth="2" />
+          <ellipse cx="153" cy="50" rx="6" ry="15" transform="rotate(14 153 50)" fill="#f8c8c8" />
+          <circle cx="124" cy="57" r="15.5" fill="#f97316" stroke="#c2410c" strokeWidth="2" />
+          <path d="M 124 42 Q 134 30 143 36 Q 134 45 124 42 Z" fill="#22c55e" />
+        </g>
 
         {/* 측면·하단 귤 모티프 */}
         {[
@@ -326,25 +328,27 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 산타 모자 상단 + 화이트 퍼 + 호랑가시나무 + 골드 벨 */}
-        <path d="M 62 72 Q 124 18 192 66 L 182 88 L 64 88 Z" fill="#dc2626" />
-        <path
-          d="M 32 95 Q 124 54 218 92 Q 204 114 176 104 Q 124 84 44 112 Z"
-          fill="#ffffff"
-          stroke="#e2e8f0"
-          strokeWidth="1.5"
-        />
-        <g transform="translate(166, 66)">
-          <ellipse cx="-7" cy="2" rx="11" ry="5.5" transform="rotate(-28 -7 2)" fill="#15803d" />
-          <ellipse cx="8" cy="3" rx="11" ry="5.5" transform="rotate(24 8 3)" fill="#16a34a" />
-          <circle cx="0" cy="4" r="4.5" fill="#dc2626" />
-          <circle cx="-5" cy="8" r="4.2" fill="#ef4444" />
-          <circle cx="5" cy="8" r="4.2" fill="#b91c1c" />
-        </g>
-        <g transform="translate(206, 108)">
-          <path d="M -8 -14 Q 0 -22 8 -14 L 12 8 L -12 8 Z" fill="#facc15" stroke="#a16207" strokeWidth="1.6" />
-          <circle cx="0" cy="10" r="3.5" fill="#ca8a04" />
-          <path d="M -10 -12 L 10 -12" stroke="#dc2626" strokeWidth="4" strokeLinecap="round" />
+        {/* 산타 모자 상단 + 화이트 퍼 + 호랑가시나무 + 골드 벨 (위로 당김) */}
+        <g transform="translate(0, -30)">
+          <path d="M 64 74 Q 124 22 190 68 L 180 88 L 66 88 Z" fill="#dc2626" />
+          <path
+            d="M 36 95 Q 124 58 214 92 Q 201 112 175 103 Q 124 85 47 110 Z"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            strokeWidth="1.5"
+          />
+          <g transform="translate(166, 66)">
+            <ellipse cx="-7" cy="2" rx="11" ry="5.5" transform="rotate(-28 -7 2)" fill="#15803d" />
+            <ellipse cx="8" cy="3" rx="11" ry="5.5" transform="rotate(24 8 3)" fill="#16a34a" />
+            <circle cx="0" cy="4" r="4.5" fill="#dc2626" />
+            <circle cx="-5" cy="8" r="4.2" fill="#ef4444" />
+            <circle cx="5" cy="8" r="4.2" fill="#b91c1c" />
+          </g>
+          <g transform="translate(206, 108)">
+            <path d="M -8 -14 Q 0 -22 8 -14 L 12 8 L -12 8 Z" fill="#facc15" stroke="#a16207" strokeWidth="1.6" />
+            <circle cx="0" cy="10" r="3.5" fill="#ca8a04" />
+            <path d="M -10 -12 L 10 -12" stroke="#dc2626" strokeWidth="4" strokeLinecap="round" />
+          </g>
         </g>
 
         {/* 측면 눈송이 + 하단 벨트 & 골드 버클 */}
