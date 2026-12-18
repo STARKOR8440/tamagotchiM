@@ -2,22 +2,22 @@ import React from 'react';
 
 export const DEFAULT_SHELL_LAYOUT = {
   shellSize: {
-    width: 'min(340px, 86vw)',
+    width: 'min(372px, 92vw)', // 본체 전체를 살짝 더 키워 디테일 여백 확보
     height: 'auto',
     aspectRatio: '4 / 5',
   },
   lcdBox: {
-    top: '43.5%',
+    top: '45.5%',
     left: '50%',
-    width: '49%',
-    height: '33%',
+    width: '41.5%', // 기존 49% → 주변 베젤·거미줄 패턴이 보이도록 축소
+    height: '29.5%', // 기존 33% → 상단 물결/하단 경계 노출
     transform: 'translateX(-50%)',
   },
   lcdBgOpacity: 0.42,
   btnBox: {
-    a: { left: '31.5%', top: '78.5%', width: '14%', height: '10.5%' },
-    b: { left: '43%', top: '80.5%', width: '14%', height: '10.5%' },
-    c: { left: '54.5%', top: '78.5%', width: '14%', height: '10.5%' },
+    a: { left: '31.5%', top: '79%', width: '14%', height: '10.5%' },
+    b: { left: '43%', top: '81%', width: '14%', height: '10.5%' },
+    c: { left: '54.5%', top: '79%', width: '14%', height: '10.5%' },
   },
 };
 
@@ -219,12 +219,12 @@ export default function TamagotchiShell({
       style={{
         width: '100%',
         height: '100%',
-        padding: '4px',
+        padding: '2px', // 기존 4px → 2px
         boxSizing: 'border-box',
         background: frame.ring,
-        border: `2.5px solid ${frame.border}`,
-        borderRadius: '11px',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
+        border: `1.5px solid ${frame.border}`, // 기존 2.5px → 1.5px
+        borderRadius: '9px',
+        boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
       }}
     >
       <div
