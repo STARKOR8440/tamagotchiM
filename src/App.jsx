@@ -23,6 +23,25 @@ const IR_BATTLE_STORAGE_KEY = 'tamagotchi_ir_battle_v1';
 const MENU_IDS = ['FEED', 'PLAY', 'CLEAN', 'SHOP', 'STATUS', 'DEX'];
 const DEV_PASSCODE = '0330';
 
+const ADMIN_SKIN_KEYS = [
+  'ADMIN_MIFFY_TANGERINE',
+  'ADMIN_CLASSIC_SANTA',
+  'ADMIN_PASTEL_GOLD_WINTER',
+];
+
+const activateAdminSkin = (skinKey) => {
+  if (!devUnlocked) return;
+  const skinInfo = SHELL_SKINS[skinKey];
+  if (!skinInfo) return;
+  sfx.confirm();
+  setPet((p) => ({
+    ...p,
+    skin: skinKey,
+    unlockedSkins: Array.from(new Set([...(p.unlockedSkins || ['SODA_BLUE']), skinKey])),
+  }));
+  triggerReaction(`관리자 스킨: ${skinInfo.name} 🎨`);
+};
+
 const FOOD_MENU = [
   // 1페이지: 식사류
   {
@@ -847,9 +866,11 @@ export default function App() {
     hasPassedStandard24h(pet.adultEnteredAt, pet.adultSeconds, nowTs);
   const irWinsToday = irBattleMeta.date === standardToday ? irBattleMeta.wins : 0;
 
-  const availableShopSkins = Object.keys(SHELL_SKINS).filter(
-    (k) => !SHELL_SKINS[k].isSecret || pet.unlockedSkins?.includes(k)
-  );
+  const availableShopSkins = Object.keys(SHELL_SKINS).filter((k) => {
+  const info = SHELL_SKINS[k];
+  if (info.adminOnly) return false;
+  return !info.isSecret || pet.unlockedSkins?.includes(k);
+});
   const totalSkinPages = Math.ceil(availableShopSkins.length / 4);
   const safeSkinPage = skinPage >= totalSkinPages ? 0 : skinPage;
   const pagedSkins = availableShopSkins.slice(safeSkinPage * 4, safeSkinPage * 4 + 4);
@@ -1576,7 +1597,21 @@ export default function App() {
             zIndex: 20,
           }}
         >
+          {ADMIN_SKIN_KEYS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => activateAdminSkin(key)}
+              style={{
+                ...devBtnStyle,
+                background: pet.skin === key ? '#16a34a' : '#7c3aed',
+              }}
+            >
+              {SHELL_SKINS[key]?.charm} {SHELL_SKINS[key]?.name}
+            </button>
+          ))}
           <button
+            type="button"
             onClick={() => {
               sfx.win();
               setPet((p) => ({ ...p, coins: (p.coins || 0) + 1000, energy: 100 }));
@@ -1587,6 +1622,7 @@ export default function App() {
             +1000🪙
           </button>
           <button
+            type="button"
             onClick={() => {
               sfx.win();
               setPet((p) => ({
@@ -1601,6 +1637,7 @@ export default function App() {
             전설조건
           </button>
           <button
+            type="button"
             onClick={() => {
               const nextId = evolveCrossRandom(currentSpec.stage, pet.careStats, pet);
               const applied = applyEvolvedState(pet, nextId);
@@ -1613,6 +1650,7 @@ export default function App() {
             즉시진화
           </button>
           <button
+            type="button"
             onClick={() => {
               const nextSec = resolveSecretVariant(pet.speciesId);
               const applied = applyEvolvedState(pet, nextSec);
@@ -1625,6 +1663,7 @@ export default function App() {
             시크릿5종
           </button>
           <button
+            type="button"
             onClick={async () => {
               if (!isFirebaseConfigured()) {
                 alert('Firebase DB가 연결되어 있지 않습니다.');
@@ -1647,6 +1686,7 @@ export default function App() {
             광장초기화
           </button>
           <button
+            type="button"
             onClick={() => setDevUnlocked(false)}
             style={{ ...devBtnStyle, background: '#ef4444' }}
           >
