@@ -235,19 +235,8 @@ export const SHELL_SKINS = {
     btnBorder: '#ea580c',
     pattern: 'radial-gradient(rgba(251,146,60,0.22) 10%, transparent 12%)',
     patternSize: '28px 28px',
-    overlayImg: './skins/miffy-tangerine-top.png',
+    topDecor: 'MIFFY',
     lcdBgImg: './skins/miffy-tangerine-lcd.png',
-    overlayStyle: {
-      top: '-34px',
-      left: '51%',
-      width: '500px',
-      maxWidth: 'none',
-      maxHeight: '172px',
-      height: 'auto',
-      objectFit: 'contain',
-      objectPosition: 'top center',
-      transform: 'translateX(-50%) scale(1.0)',
-    },
   },
   ADMIN_CLASSIC_SANTA: {
     id: 'ADMIN_CLASSIC_SANTA',
@@ -266,19 +255,8 @@ export const SHELL_SKINS = {
     btnBorder: '#a16207',
     pattern: 'radial-gradient(rgba(255,255,255,0.28) 9%, transparent 11%)',
     patternSize: '26px 26px',
-    overlayImg: './skins/classic-santa-top.png',
+    topDecor: 'SANTA',
     lcdBgImg: './skins/classic-santa-lcd.png',
-    overlayStyle: {
-      top: '-26px',
-      left: '51%',
-      width: '222px',
-      maxWidth: 'none',
-      maxHeight: '112px',
-      height: 'auto',
-      objectFit: 'contain',
-      objectPosition: 'top center',
-      transform: 'translateX(-50%) scale(0.96)',
-    },
   },
   ADMIN_PASTEL_GOLD_WINTER: {
     id: 'ADMIN_PASTEL_GOLD_WINTER',
@@ -297,20 +275,342 @@ export const SHELL_SKINS = {
     btnBorder: '#ca8a04',
     pattern: 'radial-gradient(rgba(234,179,8,0.22) 9%, transparent 11%)',
     patternSize: '28px 28px',
-    overlayImg: './skins/pastel-winter-top.png',
+    topDecor: 'PASTEL',
     lcdBgImg: './skins/pastel-winter-lcd.png',
-    overlayStyle: {
-      top: '-30px',
-      left: '51%',
-      width: '278px',
-      maxWidth: 'none',
-      maxHeight: '156px',
-      height: 'auto',
-      objectFit: 'contain',
-      objectPosition: 'top center',
-      transform: 'translateX(-50%) scale(1.02)',
-    },
   },}
+
+/* ─────────────────────────────────────────────────────────────
+ * 관리자 스킨 상단 장식 (모자 / 눈꽃 프레임)
+ * - 이미지 파일 대신 SVG 로 직접 그려서, 본체 달걀 윤곽에 수학적으로 맞춤
+ * - 좌표계: 셸 컨테이너(248 x 305) 기준. 본체 달걀 = 중심(124,175) rx118 ry159 의 윗 반원
+ * ───────────────────────────────────────────────────────────── */
+const EGG = { cx: 124, cy: 175, rx: 118, ry: 159 };
+
+// 높이 y 에서 달걀 윤곽(off 만큼 바깥으로 확장)의 가로 반폭
+const eggHalfW = (y, off = 0) => {
+  const t = Math.min(1, (EGG.cy - y) / (EGG.ry + off));
+  return (EGG.rx + off) * Math.sqrt(1 - t * t);
+};
+
+// 달걀 윗부분 윤곽 위의 점 (deg: 0 = 정상, 음수 = 왼쪽, 양수 = 오른쪽)
+const eggPoint = (deg, off = 0) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: EGG.cx + (EGG.rx + off) * Math.sin(a), y: EGG.cy - (EGG.ry + off) * Math.cos(a) };
+};
+
+// yCut 아래를 곡선(sag)으로 자른 "모자 돔" — 위쪽 곡선은 달걀 윤곽을 그대로 따라감
+function makeCap(yCut, off, sag) {
+  const w = eggHalfW(yCut, off);
+  const xl = EGG.cx - w;
+  const xr = EGG.cx + w;
+  const rx = EGG.rx + off;
+  const ry = EGG.ry + off;
+  const curveY = (x) => yCut + sag * (1 - ((x - EGG.cx) / w) ** 2);
+  const dome = `M ${xl} ${yCut} A ${rx} ${ry} 0 0 1 ${xr} ${yCut} Q ${EGG.cx} ${yCut + sag * 2} ${xl} ${yCut} Z`;
+  // 하단 곡선을 따라가는 띠(챙/퍼) 경로
+  const band = (up, down, pad = 0) => {
+    const pts = [];
+    for (let x = xl - pad; x <= xr + pad + 0.01; x += 4) pts.push([x, curveY(x) - up]);
+    for (let x = xr + pad; x >= xl - pad - 0.01; x -= 4) pts.push([x, curveY(x) + down]);
+    return 'M ' + pts.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join(' L ') + ' Z';
+  };
+  return { xl, xr, w, curveY, dome, band };
+}
+
+const star5 = (cx, cy, R, r) => {
+  const pts = [];
+  for (let i = 0; i < 10; i += 1) {
+    const rad = i % 2 === 0 ? R : r;
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    pts.push(`${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)}`);
+  }
+  return pts.join(' ');
+};
+
+/* 1) 미피 × 귤 : 오렌지 니트 모자 + 토끼 귀 + 귤 방울 */
+function MiffyTop() {
+  const { xl, xr, curveY, dome, band } = makeCap(49, 3.5, 5);
+  const ribs = [];
+  for (let x = 12; x < 238; x += 7) ribs.push(x);
+  const brimRibs = ribs.filter((x) => x > xl - 6 && x < xr + 6);
+  return (
+    <g>
+      <defs>
+        <clipPath id="mt-dome">
+          <path d={dome} />
+        </clipPath>
+        <linearGradient id="mt-knit" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fdba74" />
+          <stop offset="1" stopColor="#f97316" />
+        </linearGradient>
+        <radialGradient id="mt-orange" cx="0.38" cy="0.32" r="0.8">
+          <stop offset="0" stopColor="#fdba74" />
+          <stop offset="0.6" stopColor="#fb923c" />
+          <stop offset="1" stopColor="#ea580c" />
+        </radialGradient>
+        <filter id="mt-shadow" x="-10%" y="-20%" width="120%" height="140%">
+          <feDropShadow dx="0" dy="1.6" stdDeviation="1.6" floodColor="#7c2d12" floodOpacity="0.35" />
+        </filter>
+      </defs>
+
+      {/* 토끼 귀 (모자 뒤에서 솟아오름) */}
+      <g transform="rotate(-13 88 20)">
+        <ellipse cx="88" cy="-6" rx="11.5" ry="26" fill="#ffffff" stroke="#fdba74" strokeWidth="1.6" />
+        <ellipse cx="88" cy="-3" rx="6" ry="18" fill="#fecdd3" />
+        <ellipse cx="86" cy="-9" rx="2.4" ry="9" fill="#ffffff" opacity="0.55" />
+      </g>
+      <g transform="rotate(13 160 20)">
+        <ellipse cx="160" cy="-6" rx="11.5" ry="26" fill="#ffffff" stroke="#fdba74" strokeWidth="1.6" />
+        <ellipse cx="160" cy="-3" rx="6" ry="18" fill="#fecdd3" />
+        <ellipse cx="158" cy="-9" rx="2.4" ry="9" fill="#ffffff" opacity="0.55" />
+      </g>
+
+      {/* 니트 돔 */}
+      <g filter="url(#mt-shadow)">
+        <path d={dome} fill="url(#mt-knit)" stroke="#c2410c" strokeWidth="1.8" strokeLinejoin="round" />
+      </g>
+      <g clipPath="url(#mt-dome)">
+        {ribs.map((x) => (
+          <line key={x} x1={x} x2={x} y1="-20" y2="70" stroke="#ea580c" strokeOpacity="0.26" strokeWidth="1.3" />
+        ))}
+        <ellipse cx="84" cy="26" rx="36" ry="11" fill="#ffffff" opacity="0.22" transform="rotate(-10 84 26)" />
+        {/* 접어올린 챙 */}
+        <path d={band(13, 0, 12)} fill="#fed7aa" />
+        {brimRibs.map((x) => (
+          <line
+            key={`b${x}`}
+            x1={x}
+            x2={x}
+            y1={curveY(x) - 13}
+            y2={curveY(x)}
+            stroke="#f97316"
+            strokeOpacity="0.5"
+            strokeWidth="1.5"
+          />
+        ))}
+        <path d={band(13, 0, 12)} fill="none" stroke="#ea580c" strokeWidth="1.5" />
+      </g>
+
+      {/* 챙 양끝 둥글게 마감 */}
+      {[xl + 1.5, xr - 1.5].map((x, i) => (
+        <circle key={i} cx={x} cy={curveY(x) - 6.5} r="7" fill="#fed7aa" stroke="#ea580c" strokeWidth="1.5" />
+      ))}
+      {[xl + 1.5, xr - 1.5].map((x, i) => (
+        <line key={`r${i}`} x1={x} x2={x} y1={curveY(x) - 12} y2={curveY(x) - 1} stroke="#f97316" strokeOpacity="0.5" strokeWidth="1.5" />
+      ))}
+
+      {/* 귤 방울 */}
+      <g transform="translate(124 9)">
+        <circle r="11.5" fill="url(#mt-orange)" stroke="#c2410c" strokeWidth="1.5" />
+        <path d="M -4 -1 Q 0 3 4 -1" fill="none" stroke="#c2410c" strokeWidth="1.1" opacity="0.7" />
+        <ellipse cx="-4" cy="-5" rx="3.4" ry="2" fill="#ffffff" opacity="0.5" transform="rotate(-30 -4 -5)" />
+        <path d="M 0 -11 L 1 -15" stroke="#166534" strokeWidth="1.6" strokeLinecap="round" />
+        <ellipse cx="7" cy="-13" rx="7" ry="3.2" fill="#22c55e" stroke="#15803d" strokeWidth="1.1" transform="rotate(-18 7 -13)" />
+      </g>
+    </g>
+  );
+}
+
+/* 2) 클래식 산타 : 빨간 산타 모자 + 퍼 챙 + 호랑가시 + 리본 & 방울 */
+function SantaTop() {
+  const { xl, xr, curveY, dome, band } = makeCap(37, 4, 6);
+  const bumps = [];
+  for (let x = xl + 4; x <= xr - 4; x += 12) bumps.push(x);
+  const endL = { x: xl - 2, y: curveY(xl) - 2 };
+  const endR = { x: xr + 2, y: curveY(xr) - 2 };
+  const furShapes = (mode) => {
+    const p = mode === 'stroke' ? { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 3.2 } : { fill: '#ffffff' };
+    return (
+      <g {...p}>
+        <path d={band(9, 5, 3)} />
+        {bumps.map((x) => (
+          <circle key={x} cx={x} cy={curveY(x) + 5} r="6.5" />
+        ))}
+        <circle cx={endL.x} cy={endL.y} r="8.5" />
+        <circle cx={endR.x} cy={endR.y} r="8.5" />
+      </g>
+    );
+  };
+  return (
+    <g>
+      <defs>
+        <linearGradient id="st-red" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f87171" />
+          <stop offset="0.55" stopColor="#dc2626" />
+          <stop offset="1" stopColor="#b91c1c" />
+        </linearGradient>
+        <linearGradient id="st-shade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.2" />
+          <stop offset="0.4" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="1" stopColor="#450a0a" stopOpacity="0.32" />
+        </linearGradient>
+        <radialGradient id="st-gold" cx="0.35" cy="0.3" r="0.85">
+          <stop offset="0" stopColor="#fef08a" />
+          <stop offset="0.55" stopColor="#facc15" />
+          <stop offset="1" stopColor="#a16207" />
+        </radialGradient>
+        <filter id="st-shadow" x="-10%" y="-20%" width="120%" height="150%">
+          <feDropShadow dx="0" dy="1.6" stdDeviation="1.5" floodColor="#450a0a" floodOpacity="0.4" />
+        </filter>
+      </defs>
+
+      {/* 휘어진 모자 꼬리 + 방울 (돔 뒤에서 이어짐) */}
+      <path d="M 116 20 Q 138 -8 166 6" fill="none" stroke="#7f1d1d" strokeWidth="15" strokeLinecap="round" />
+      <path d="M 116 20 Q 138 -8 166 6" fill="none" stroke="#dc2626" strokeWidth="12" strokeLinecap="round" />
+
+      {/* 모자 돔 */}
+      <g filter="url(#st-shadow)">
+        <path d={dome} fill="url(#st-red)" stroke="#7f1d1d" strokeWidth="1.8" strokeLinejoin="round" />
+      </g>
+      <path d={dome} fill="url(#st-shade)" />
+
+      {/* 퍼 챙: 외곽선 → 흰색 채우기 2단 */}
+      {furShapes('stroke')}
+      {furShapes('fill')}
+      <path d={band(2, 5, 0)} fill="none" stroke="#e2e8f0" strokeWidth="0" />
+
+      {/* 꼬리 끝 퍼 방울 */}
+      <g>
+        <circle cx="168" cy="6" r="9.5" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.6" />
+        <circle cx="165" cy="3" r="3" fill="#f1f5f9" />
+      </g>
+
+      {/* 호랑가시 */}
+      <g transform="translate(173 30)">
+        <ellipse cx="-8" cy="3" rx="9" ry="4" fill="#15803d" stroke="#14532d" strokeWidth="1" transform="rotate(22 -8 3)" />
+        <ellipse cx="8" cy="3" rx="9" ry="4" fill="#16a34a" stroke="#14532d" strokeWidth="1" transform="rotate(-22 8 3)" />
+        <circle cx="-3" cy="0" r="3.6" fill="#dc2626" stroke="#7f1d1d" strokeWidth="0.8" />
+        <circle cx="3" cy="-1" r="3.6" fill="#dc2626" stroke="#7f1d1d" strokeWidth="0.8" />
+        <circle cx="0" cy="4" r="3.6" fill="#ef4444" stroke="#7f1d1d" strokeWidth="0.8" />
+        <circle cx="-4" cy="-1.2" r="1" fill="#ffffff" opacity="0.8" />
+      </g>
+
+      {/* 리본 + 금빛 방울 */}
+      <g transform="translate(190 47)">
+        <path d="M 0 0 L -9 8 L -4 12 Z" fill="#b91c1c" stroke="#7f1d1d" strokeWidth="0.9" />
+        <path d="M 0 0 L 8 8 L 3 12 Z" fill="#b91c1c" stroke="#7f1d1d" strokeWidth="0.9" />
+        <ellipse cx="-8" cy="-2" rx="8" ry="4.6" fill="#ef4444" stroke="#7f1d1d" strokeWidth="1" transform="rotate(-22 -8 -2)" />
+        <ellipse cx="8" cy="-2" rx="8" ry="4.6" fill="#ef4444" stroke="#7f1d1d" strokeWidth="1" transform="rotate(22 8 -2)" />
+        <circle r="3.6" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1" />
+      </g>
+      <g transform="translate(192 63)">
+        <path d="M -8 6 Q -8 -8 0 -8 Q 8 -8 8 6 Z" fill="url(#st-gold)" stroke="#92400e" strokeWidth="1.2" strokeLinejoin="round" />
+        <line x1="-8" y1="1.5" x2="8" y2="1.5" stroke="#92400e" strokeWidth="0.8" opacity="0.6" />
+        <circle cy="7.5" r="2.4" fill="#a16207" stroke="#78350f" strokeWidth="0.8" />
+        <ellipse cx="-3" cy="-3.5" rx="1.8" ry="3" fill="#ffffff" opacity="0.55" />
+      </g>
+    </g>
+  );
+}
+
+/* 3) 파스텔 × 골드 겨울 : 본체 윗 윤곽을 따라 도는 골드 눈꽃 프레임 + 별 참 */
+function Flake({ x, y, r }) {
+  const arms = [0, 60, 120];
+  return (
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} stroke="#d4a017" strokeWidth="1.4" strokeLinecap="round" fill="none">
+      {arms.map((a) => (
+        <g key={a} transform={`rotate(${a})`}>
+          <line x1={-r} y1="0" x2={r} y2="0" />
+          <path d={`M ${r * 0.58} ${-r * 0.3} L ${r * 0.9} 0 L ${r * 0.58} ${r * 0.3}`} />
+          <path d={`M ${-r * 0.58} ${-r * 0.3} L ${-r * 0.9} 0 L ${-r * 0.58} ${r * 0.3}`} />
+        </g>
+      ))}
+      <circle r={r * 0.16} fill="#f5c518" stroke="none" />
+    </g>
+  );
+}
+
+function Sparkle({ x, y, s }) {
+  return (
+    <path
+      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+      d={`M 0 ${-s} Q 0 0 ${s} 0 Q 0 0 0 ${s} Q 0 0 ${-s} 0 Q 0 0 0 ${-s} Z`}
+      fill="#f5c518"
+      stroke="#b8860b"
+      strokeWidth="0.5"
+    />
+  );
+}
+
+function PastelTop() {
+  // 안테나(왼쪽 상단)와 볼체인 고리(오른쪽 상단)를 피해 배치한 눈꽃들
+  const flakes = [
+    { a: -68, r: 7 },
+    { a: -53, r: 9.5 },
+    { a: -22, r: 8.5 },
+    { a: 0, r: 13 },
+    { a: 24, r: 9 },
+    { a: 47, r: 7.5 },
+    { a: 70, r: 7 },
+  ];
+  const sparkles = [
+    { a: -10, s: 3.6 },
+    { a: 11, s: 3.6 },
+    { a: -38, s: 0 },
+    { a: 35, s: 3.6 },
+    { a: 58, s: 3.2 },
+  ].filter((s) => s.s > 0);
+  const p1 = eggPoint(-72, 2.5);
+  const p2 = eggPoint(72, 2.5);
+  return (
+    <g>
+      <defs>
+        <linearGradient id="pw-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fef08a" />
+          <stop offset="0.5" stopColor="#facc15" />
+          <stop offset="1" stopColor="#b8860b" />
+        </linearGradient>
+        <radialGradient id="pw-pearl" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#d6d3d1" />
+        </radialGradient>
+      </defs>
+
+      {/* 본체 윗 윤곽을 따라 도는 얇은 골드 라인 */}
+      <path
+        d={`M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${EGG.rx + 2.5} ${EGG.ry + 2.5} 0 0 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`}
+        fill="none"
+        stroke="#e0b21c"
+        strokeWidth="1.5"
+        strokeOpacity="0.8"
+        strokeLinecap="round"
+      />
+
+      {sparkles.map((s) => {
+        const p = eggPoint(s.a, 11);
+        return <Sparkle key={s.a} x={p.x} y={p.y} s={s.s} />;
+      })}
+      {flakes.map((f) => {
+        const p = eggPoint(f.a, 6);
+        return <Flake key={f.a} x={p.x} y={p.y} r={f.r} />;
+      })}
+
+      {/* 볼체인 고리에서 늘어진 골드 체인 + 진주 + 별 참 */}
+      <path d="M 199 32 Q 227 36 230 58" fill="none" stroke="#d4a017" strokeWidth="1.8" strokeDasharray="2.2 1.6" strokeLinecap="round" />
+      <circle cx="230" cy="61" r="3.8" fill="url(#pw-pearl)" stroke="#a8a29e" strokeWidth="0.7" />
+      <polygon points={star5(231, 78, 10, 4.4)} fill="url(#pw-gold)" stroke="#a16207" strokeWidth="1.1" strokeLinejoin="round" />
+      <ellipse cx="228.5" cy="74.5" rx="1.8" ry="2.6" fill="#ffffff" opacity="0.55" />
+    </g>
+  );
+}
+
+const TOP_DECOR = { MIFFY: MiffyTop, SANTA: SantaTop, PASTEL: PastelTop };
+
+function SkinTopDecor({ type }) {
+  const Decor = TOP_DECOR[type];
+  if (!Decor) return null;
+  return (
+    <svg
+      width="248"
+      height="305"
+      viewBox="0 0 248 305"
+      aria-hidden="true"
+      style={{ position: 'absolute', top: 0, left: 0, overflow: 'visible', pointerEvents: 'none', zIndex: 3 }}
+    >
+      <Decor />
+    </svg>
+  );
+}
 
 const MENU_ICONS = [
   { id: 'FEED', icon: '🍖', label: '식사' },
@@ -349,8 +649,11 @@ export default function TamagotchiShell({
         userSelect: 'none',
       }}
     >
-      {/* 상단 오버레이 */}
-      {isAdminMode && skin.overlayImg && (
+      {/* 상단 장식: 본체 달걀 곡선 기준으로 계산한 SVG (모자 / 눈꽃) */}
+      {skin.topDecor && <SkinTopDecor type={skin.topDecor} />}
+
+      {/* 상단 오버레이 (이미지 파일 방식 - topDecor 가 없는 스킨 전용) */}
+      {isAdminMode && skin.overlayImg && !skin.topDecor && (
         <img
           src={skin.overlayImg}
           alt=""
@@ -437,7 +740,7 @@ export default function TamagotchiShell({
           zIndex: 1,
         }}
       >
-        {skin.charm && (
+        {skin.charm && !skin.topDecor && (
           <span style={{ fontSize: '12px', lineHeight: 1 }} title={skin.name}>
             {skin.charm}
           </span>
@@ -479,18 +782,7 @@ export default function TamagotchiShell({
         {/* 관리자 1. 미피 × 귤 본체 디테일 강화 */}
         {activeKey === 'ADMIN_MIFFY_TANGERINE' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
-            <path
-              d="M 38 72 Q 118 54 198 72"
-              fill="none"
-              stroke="#fb923c"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeDasharray="6 4"
-            />
             <ellipse cx="118" cy="148" rx="95" ry="115" fill="#fffaf2" stroke="#f97316" strokeWidth="2" strokeDasharray="5 4" />
-            <circle cx="118" cy="34" r="10.5" fill="#fb923c" stroke="#ea580c" strokeWidth="1.6" />
-            <path d="M 113 31 Q 118 35 123 31" fill="none" stroke="#ea580c" strokeWidth="1.2" />
-            <ellipse cx="123" cy="23" rx="6.5" ry="3" fill="#16a34a" transform="rotate(-22 123 23)" />
             <circle cx="30" cy="112" r="5.5" fill="#fb923c" opacity="0.75" />
             <ellipse cx="33" cy="106" rx="4" ry="2" fill="#16a34a" transform="rotate(-18 33 106)" opacity="0.8" />
             <circle cx="206" cy="112" r="5.5" fill="#fb923c" opacity="0.75" />
@@ -503,35 +795,20 @@ export default function TamagotchiShell({
         {/* 관리자 2. 클래식 산타 본체 디테일 강화 */}
         {activeKey === 'ADMIN_CLASSIC_SANTA' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
-            <path
-              d="M 22 56 Q 70 72 118 64 Q 166 56 214 58 L 214 74 Q 166 72 118 80 Q 70 88 22 72 Z"
-              fill="#ffffff"
-              opacity="0.95"
-            />
-            <circle cx="182" cy="57" r="4.2" fill="#dc2626" />
-            <circle cx="188" cy="60" r="4.2" fill="#dc2626" />
-            <ellipse cx="177" cy="62" r="5.5" ry="2.6" fill="#15803d" />
-            <ellipse cx="184" cy="64" r="5.5" ry="2.6" fill="#16a34a" />
             <g stroke="#ffffff" strokeWidth="1.2" opacity="0.7">
               <line x1="28" y1="124" x2="28" y2="136" />
               <line x1="22" y1="130" x2="34" y2="130" />
               <line x1="208" y1="124" x2="208" y2="136" />
               <line x1="202" y1="130" x2="214" y2="130" />
             </g>
-            <rect x="24" y="232" width="188" height="12" fill="#1e293b" opacity="0.92" />
-            <rect x="103" y="229" width="30" height="18" rx="3" fill="none" stroke="#facc15" strokeWidth="3.2" />
+            <rect x="14" y="262" width="208" height="11" fill="#1e293b" opacity="0.92" />
+            <rect x="103" y="260" width="30" height="15" rx="3" fill="none" stroke="#facc15" strokeWidth="3.2" />
           </svg>
         )}
 
         {/* 관리자 3. 파스텔 × 골드 겨울 본체 디테일 강화 */}
         {activeKey === 'ADMIN_PASTEL_GOLD_WINTER' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
-            <g stroke="#eab308" strokeWidth="1.5" opacity="0.82">
-              <line x1="118" y1="20" x2="118" y2="38" />
-              <line x1="109" y1="29" x2="127" y2="29" />
-              <line x1="112" y1="23" x2="124" y2="35" />
-              <line x1="124" y1="23" x2="112" y2="35" />
-            </g>
             <polygon points="32,124 35.5,132 44,135.5 35.5,139 32,147 28.5,139 20,135.5 28.5,132" fill="#eab308" opacity="0.72" />
             <polygon points="204,124 207.5,132 216,135.5 207.5,139 204,147 200.5,139 192,135.5 200.5,132" fill="#eab308" opacity="0.72" />
             <polygon points="44,196 46.5,201.5 52,204 46.5,206.5 44,212 41.5,206.5 36,204 41.5,201.5" fill="#f59e0b" opacity="0.58" />
@@ -660,7 +937,9 @@ export default function TamagotchiShell({
         )}
 
         {/* 상단 적외선 포트 */}
-        {activeKey === 'CLEAR_90S' ? (
+        {skin.topDecor ? (
+          <div style={{ height: '34px', flexShrink: 0 }} />
+        ) : activeKey === 'CLEAR_90S' ? (
           <div style={{ fontSize: '11px', fontWeight: '900', color: '#0369a1', textShadow: '0 1px 0 #ffffff', letterSpacing: '1.5px', marginBottom: '1px', position: 'relative', zIndex: 2 }}>
             1996
           </div>
@@ -712,12 +991,16 @@ export default function TamagotchiShell({
                 ? '#1e293b'
                 : activeKey === 'ADMIN_MIFFY_TANGERINE'
                 ? '#ea580c'
+                : activeKey === 'ADMIN_PASTEL_GOLD_WINTER'
+                ? '#b7791f'
                 : '#fff',
             textShadow:
               activeKey === 'SECRET_KITTY'
                 ? '0 1.5px 0 #ffffff, -1px -1px 0 #f43f5e, 1px -1px 0 #f43f5e'
-                : activeKey === 'SECRET_PEANUTS' || activeKey === 'ADMIN_MIFFY_TANGERINE'
+                : activeKey === 'SECRET_PEANUTS' || activeKey === 'ADMIN_MIFFY_TANGERINE' || activeKey === 'ADMIN_PASTEL_GOLD_WINTER'
                 ? '0 1px 0 #ffffff, -1px -1px 0 #ffffff, 1px -1px 0 #ffffff'
+                : activeKey === 'ADMIN_CLASSIC_SANTA'
+                ? '0 1.5px 0 #7f1d1d, -1px -1px 0 #7f1d1d, 1px -1px 0 #7f1d1d, -1px 1px 0 #7f1d1d'
                 : '0 1.5px 0 #1e3a8a, -1px -1px 0 #1e3a8a, 1px -1px 0 #1e3a8a, -1px 1px 0 #1e3a8a',
             letterSpacing: '0.3px',
             marginBottom: '6px',
