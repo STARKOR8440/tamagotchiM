@@ -235,6 +235,8 @@ export const SHELL_SKINS = {
     btnBorder: '#ea580c',
     pattern: 'radial-gradient(rgba(251,146,60,0.22) 10%, transparent 12%)',
     patternSize: '28px 28px',
+    overlayImg: './skins/miffy-tangerine-top.png',
+    lcdBgImg: './skins/miffy-tangerine-lcd.png',
   },
   ADMIN_CLASSIC_SANTA: {
     id: 'ADMIN_CLASSIC_SANTA',
@@ -253,6 +255,8 @@ export const SHELL_SKINS = {
     btnBorder: '#a16207',
     pattern: 'radial-gradient(rgba(255,255,255,0.28) 9%, transparent 11%)',
     patternSize: '26px 26px',
+    overlayImg: './skins/classic-santa-top.png',
+    lcdBgImg: './skins/classic-santa-lcd.png',
   },
   ADMIN_PASTEL_GOLD_WINTER: {
     id: 'ADMIN_PASTEL_GOLD_WINTER',
@@ -271,6 +275,8 @@ export const SHELL_SKINS = {
     btnBorder: '#ca8a04',
     pattern: 'radial-gradient(rgba(234,179,8,0.22) 9%, transparent 11%)',
     patternSize: '28px 28px',
+    overlayImg: './skins/pastel-winter-top.png',
+    lcdBgImg: './skins/pastel-winter-lcd.png',
   },
 };
 
@@ -311,6 +317,25 @@ export default function TamagotchiShell({
         userSelect: 'none',
       }}
     >
+      {/* 상단 장식 오버레이 */}
+      {isAdminMode && skin.overlayImg && (
+        <img
+          src={skin.overlayImg}
+          alt=""
+          onError={(e) => (e.currentTarget.style.display = 'none')}
+          style={{
+            position: 'absolute',
+            top: '-24px',          // 모자/귀가 본체 위로 튀어나오도록 조절
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '244px',        // 셸 너비(236px)보다 약간 여유 있게
+            height: 'auto',
+            pointerEvents: 'none',
+            zIndex: 4,
+          }}
+        />
+      )}
+
       {/* 그로구 에디션 전용 바디 외부 돌출 귀 몰드 */}
       {activeKey === 'SECRET_GROGU' && (
         <>
@@ -737,7 +762,26 @@ export default function TamagotchiShell({
               position: 'relative',
               overflow: 'hidden',
             }}
-          >
+            >
+            {/* LCD 배경 이미지 */}
+            {!isSleeping && isAdminMode && skin.lcdBgImg && (
+              <img
+                src={skin.lcdBgImg}
+                alt=""
+                onError={(e) => (e.currentTarget.style.display = 'none')}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  opacity: 0.32,         // 0.28 ~ 0.35 사이로 두어 도트 캐릭터 가독성 확보
+                  pointerEvents: 'none',
+                  zIndex: 0,
+                }}
+              />
+            )}
+
             {/* 화려하지 않은 은은한 화면 배경 장식 테마 */}
             {!isSleeping && skin.adminOnly && (
               <div
