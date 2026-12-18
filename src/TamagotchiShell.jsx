@@ -293,7 +293,6 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 측면·하단 귤 모티프만 유지 (상단 토끼머리띠 제거) */}
         {[
           [26, 198], [222, 198], [36, 242], [212, 242], [124, 276],
         ].map(([cx, cy], idx) => (
@@ -312,7 +311,6 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 측면 눈송이 + 하단 벨트 & 골드 버클만 유지 (상단 산타 모자 제거) */}
         {[
           [28, 152, 11], [220, 152, 11], [24, 214, 13], [224, 214, 13],
         ].map(([x, y, r], i) => (
@@ -335,7 +333,6 @@ function AdminSkinShellLayer({ skinKey }) {
         viewBox="0 0 248 305"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }}
       >
-        {/* 상단 골드 눈송이 아치 & 우측 진주/별 참 */}
         {[
           [124, 34, 14], [88, 46, 10], [160, 46, 10], [34, 198, 12], [214, 198, 12],
         ].map(([x, y, r], i) => (
@@ -445,7 +442,7 @@ export default function TamagotchiShell({
         }}
       />
 
-      {/* 우측 상단 볼체인 고리 (관리자 스킨 SVG 참과 중복 방지) */}
+      {/* 우측 상단 볼체인 고리 + 관리자 스킨 참 */}
       <div
         style={{
           position: 'absolute',
@@ -457,7 +454,7 @@ export default function TamagotchiShell({
           zIndex: 1,
         }}
       >
-        {skin.charm && !isAdminSkinActive && (
+        {skin.charm && (
           <span style={{ fontSize: '12px', lineHeight: 1 }} title={skin.name}>
             {skin.charm}
           </span>
@@ -496,6 +493,71 @@ export default function TamagotchiShell({
           zIndex: 2,
         }}
       >
+        {/* 관리자 1. 미피 × 귤 본체 디테일 강화 */}
+        {activeKey === 'ADMIN_MIFFY_TANGERINE' && (
+          <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
+            <path
+              d="M 38 72 Q 118 54 198 72"
+              fill="none"
+              stroke="#fb923c"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="6 4"
+            />
+            <ellipse cx="118" cy="148" rx="95" ry="115" fill="#fffaf2" stroke="#f97316" strokeWidth="2" strokeDasharray="5 4" />
+            <circle cx="118" cy="34" r="10.5" fill="#fb923c" stroke="#ea580c" strokeWidth="1.6" />
+            <path d="M 113 31 Q 118 35 123 31" fill="none" stroke="#ea580c" strokeWidth="1.2" />
+            <ellipse cx="123" cy="23" rx="6.5" ry="3" fill="#16a34a" transform="rotate(-22 123 23)" />
+            <circle cx="30" cy="112" r="5.5" fill="#fb923c" opacity="0.75" />
+            <ellipse cx="33" cy="106" rx="4" ry="2" fill="#16a34a" transform="rotate(-18 33 106)" opacity="0.8" />
+            <circle cx="206" cy="112" r="5.5" fill="#fb923c" opacity="0.75" />
+            <ellipse cx="209" cy="106" rx="4" ry="2" fill="#16a34a" transform="rotate(18 209 106)" opacity="0.8" />
+            <circle cx="34" cy="192" r="5.5" fill="#fb923c" opacity="0.75" />
+            <circle cx="202" cy="192" r="5.5" fill="#fb923c" opacity="0.75" />
+          </svg>
+        )}
+
+        {/* 관리자 2. 클래식 산타 본체 디테일 강화 */}
+        {activeKey === 'ADMIN_CLASSIC_SANTA' && (
+          <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
+            <path
+              d="M 22 56 Q 70 72 118 64 Q 166 56 214 58 L 214 74 Q 166 72 118 80 Q 70 88 22 72 Z"
+              fill="#ffffff"
+              opacity="0.95"
+            />
+            <circle cx="182" cy="57" r="4.2" fill="#dc2626" />
+            <circle cx="188" cy="60" r="4.2" fill="#dc2626" />
+            <ellipse cx="177" cy="62" r="5.5" ry="2.6" fill="#15803d" />
+            <ellipse cx="184" cy="64" r="5.5" ry="2.6" fill="#16a34a" />
+            <g stroke="#ffffff" strokeWidth="1.2" opacity="0.7">
+              <line x1="28" y1="124" x2="28" y2="136" />
+              <line x1="22" y1="130" x2="34" y2="130" />
+              <line x1="208" y1="124" x2="208" y2="136" />
+              <line x1="202" y1="130" x2="214" y2="130" />
+            </g>
+            <rect x="24" y="232" width="188" height="12" fill="#1e293b" opacity="0.92" />
+            <rect x="103" y="229" width="30" height="18" rx="3" fill="none" stroke="#facc15" strokeWidth="3.2" />
+          </svg>
+        )}
+
+        {/* 관리자 3. 파스텔 × 골드 겨울 본체 디테일 강화 */}
+        {activeKey === 'ADMIN_PASTEL_GOLD_WINTER' && (
+          <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
+            <g stroke="#eab308" strokeWidth="1.5" opacity="0.82">
+              <line x1="118" y1="20" x2="118" y2="38" />
+              <line x1="109" y1="29" x2="127" y2="29" />
+              <line x1="112" y1="23" x2="124" y2="35" />
+              <line x1="124" y1="23" x2="112" y2="35" />
+            </g>
+            <polygon points="32,124 35.5,132 44,135.5 35.5,139 32,147 28.5,139 20,135.5 28.5,132" fill="#eab308" opacity="0.72" />
+            <polygon points="204,124 207.5,132 216,135.5 207.5,139 204,147 200.5,139 192,135.5 200.5,132" fill="#eab308" opacity="0.72" />
+            <polygon points="44,196 46.5,201.5 52,204 46.5,206.5 44,212 41.5,206.5 36,204 41.5,201.5" fill="#f59e0b" opacity="0.58" />
+            <polygon points="192,196 194.5,201.5 200,204 194.5,206.5 192,212 189.5,206.5 184,204 189.5,201.5" fill="#f59e0b" opacity="0.58" />
+            <circle cx="62" cy="224" r="3" fill="#ffffff" opacity="0.9" />
+            <circle cx="174" cy="224" r="3" fill="#ffffff" opacity="0.9" />
+          </svg>
+        )}
+
         {/* 피너츠 에디션(SECRET_PEANUTS) 전용 커스텀 코믹 아트 오버레이 */}
         {activeKey === 'SECRET_PEANUTS' && (
           <svg width="236" height="284" viewBox="0 0 236 284" style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 0 }}>
@@ -655,7 +717,7 @@ export default function TamagotchiShell({
           />
         )}
 
-        {/* 로고 영역: 관리자 SVG 레이어보다 위에 오도록 zIndex 상향 */}
+        {/* 로고 영역 */}
         <div
           style={{
             fontSize: activeKey === 'CLEAR_90S' ? '14px' : '12px',
@@ -667,14 +729,12 @@ export default function TamagotchiShell({
                 : activeKey === 'SECRET_PEANUTS'
                 ? '#1e293b'
                 : activeKey === 'ADMIN_MIFFY_TANGERINE'
-                ? '#d97706'
-                : activeKey === 'ADMIN_PASTEL_GOLD_WINTER'
-                ? '#b48a3c'
+                ? '#ea580c'
                 : '#fff',
             textShadow:
               activeKey === 'SECRET_KITTY'
                 ? '0 1.5px 0 #ffffff, -1px -1px 0 #f43f5e, 1px -1px 0 #f43f5e'
-                : activeKey === 'SECRET_PEANUTS' || activeKey === 'ADMIN_MIFFY_TANGERINE' || activeKey === 'ADMIN_PASTEL_GOLD_WINTER'
+                : activeKey === 'SECRET_PEANUTS' || activeKey === 'ADMIN_MIFFY_TANGERINE'
                 ? '0 1px 0 #ffffff, -1px -1px 0 #ffffff, 1px -1px 0 #ffffff'
                 : '0 1.5px 0 #1e3a8a, -1px -1px 0 #1e3a8a, 1px -1px 0 #1e3a8a, -1px 1px 0 #1e3a8a',
             letterSpacing: '0.3px',
@@ -711,7 +771,7 @@ export default function TamagotchiShell({
                   activeKey === 'SECRET_KITTY'
                     ? '#ef4444'
                     : activeKey === 'SECRET_PEANUTS' || activeKey === 'ADMIN_MIFFY_TANGERINE'
-                    ? '#b45309'
+                    ? '#dc2626'
                     : activeKey === 'ADMIN_PASTEL_GOLD_WINTER'
                     ? '#a16207'
                     : '#fef08a',
@@ -770,7 +830,7 @@ export default function TamagotchiShell({
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  opacity: 0.35,
+                  opacity: 0.32,
                   pointerEvents: 'none',
                   zIndex: 0,
                 }}
