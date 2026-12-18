@@ -7,10 +7,10 @@ export const DEFAULT_SHELL_LAYOUT = {
     aspectRatio: '4 / 5',
   },
   lcdBox: {
-    top: '45.5%',
+    top: '45%',
     left: '50%',
     width: '38%',
-    height: '27%',
+    height: '28%',
     transform: 'translateX(-50%)',
   },
   lcdBgOpacity: 0.42,
