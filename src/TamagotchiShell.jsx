@@ -136,6 +136,44 @@ export const SHELL_SKINS = {
     lcdBox: DEFAULT_SHELL_LAYOUT.lcdBox,
     btnBox: DEFAULT_SHELL_LAYOUT.btnBox,
   },
+  SKIN_CHIIKAWA: {
+    id: 'SKIN_CHIIKAWA',
+    name: '치이카와',
+    price: 0,
+    charm: '🍡',
+    lcdBg: '#fffbf5',
+    lcdFrame: {
+      border: '#f472b6',
+      ring: '#fdf2f8',
+      innerShadow:
+        'inset 0 0 0 1.5px rgba(219,39,119,0.22), inset 2px 3px 7px rgba(15,23,42,0.18)',
+    },
+    shellImg: './skins/chiikawa-shell.png',
+    lcdBgImg: './skins/chiikawa-lcd.png',
+    lcdBgOpacity: 0.45,
+    shellSize: DEFAULT_SHELL_LAYOUT.shellSize,
+    lcdBox: DEFAULT_SHELL_LAYOUT.lcdBox,
+    btnBox: DEFAULT_SHELL_LAYOUT.btnBox,
+  },
+  SKIN_SPIDERMAN: {
+    id: 'SKIN_SPIDERMAN',
+    name: '스파이더맨',
+    price: 0,
+    charm: '🕷️',
+    lcdBg: '#f1f5f9',
+    lcdFrame: {
+      border: '#1e293b',
+      ring: '#cbd5e1',
+      innerShadow:
+        'inset 0 0 0 1.5px rgba(15,23,42,0.35), inset 2px 3px 7px rgba(15,23,42,0.32)',
+    },
+    shellImg: './skins/spiderman-shell.png',
+    lcdBgImg: './skins/spiderman-lcd.png',
+    lcdBgOpacity: 0.38,
+    shellSize: DEFAULT_SHELL_LAYOUT.shellSize,
+    lcdBox: DEFAULT_SHELL_LAYOUT.lcdBox,
+    btnBox: DEFAULT_SHELL_LAYOUT.btnBox,
+  },
 };
 
 export const SHELL_SKIN_LIST = Object.values(SHELL_SKINS);
