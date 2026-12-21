@@ -178,14 +178,14 @@ export const SHELL_SKINS = {
 
 export const SHELL_SKIN_LIST = Object.values(SHELL_SKINS);
 
-const FALLBACK_SKIN = SHELL_SKINS.ADMIN_MIFFY_TANGERINE;
+// SHELL_SKINS 정의부 기준 예시
+const DEFAULT_SKIN_KEY = 'CLASSIC_SANTA';
+const STANDARD_SKIN_PRICE = 100;
 
-const SANTA_SKIN_KEYS = new Set(['CLASSIC_SANTA', 'ADMIN_CLASSIC_SANTA']);
-
-// SHELL_SKINS 정의 뒤(또는 각 항목 작성 시) 상점 8종 기준 가격 통일
 Object.entries(SHELL_SKINS).forEach(([key, info]) => {
-  if (info.adminOnly || SANTA_SKIN_KEYS.has(key)) return;
-  info.price = 100;
+  if (!info || info.adminOnly) return;
+  info.isSecret = false;
+  info.price = key === DEFAULT_SKIN_KEY ? 0 : STANDARD_SKIN_PRICE;
 });
 
 const MENU_ICONS = [

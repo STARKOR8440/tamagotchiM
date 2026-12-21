@@ -129,9 +129,14 @@ const hasPassedStandard24h = (adultEnteredAt, adultSeconds = 0, now = Date.now()
 
 const createUserId = () => 'u_' + Math.random().toString(36).slice(2, 10);
 
+const DEFAULT_SKIN_KEY = 'CLASSIC_SANTA';
+const STANDARD_SKIN_PRICE = 100;
+const TOUCH_DAILY_LIMIT = 20;
+const TOUCH_COOLDOWN_MS = 10000;
+const REINCARNATION_ORB_PRICE = 750;
 const INITIAL_STATE = {
   userId: createUserId(),
-  nickname: '다마친구',
+  nickname: '뉴페이스',
   plazaAvatarId: 'BABY_MARU',
   hunger: 75,
   happiness: 75,
@@ -149,18 +154,14 @@ const INITIAL_STATE = {
   snacksToday: 0,
   snackDate: getStandardDateStr(),
   speciesId: 'EGG',
-  skin: 'SODA_BLUE',
-  unlockedSkins: ['SODA_BLUE'],
+  skin: 'DEFAULT_SKIN_KEY,',
+  unlockedSkins: ['DEFAULT_SKIN_KEY'],
   careStats: { sky: 1, land: 1, water: 1 },
   unlockedSpecies: ['EGG'],
   secretHistory: [],
   touchCountToday: 0,
   touchDate: getStandardDateStr(),
 };
-
-const TOUCH_DAILY_LIMIT = 20;
-const TOUCH_COOLDOWN_MS = 10000;
-const REINCARNATION_ORB_PRICE = 750;
 
 // 화면 크기에 맞춰 본체 확대 비율 자동 계산 (최대 1.62배까지 확대)
 const calcOptimalScale = () => {
@@ -264,8 +265,14 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [nowTs, setNowTs] = useState(() => Date.now());
   const [shellScale, setShellScale] = useState(calcOptimalScale);
-
-  // 표준시 기준 일일 IR 대전 보상 카운트
+  const savedUnlockedSkins = Array.isArray(parsed.unlockedSkins)
+    ? parsed.unlockedSkins
+    : [DEFAULT_SKIN_KEY];
+  const nextUnlockedSkins = savedUnlockedSkins.includes(DEFAULT_SKIN_KEY)
+    ? savedUnlockedSkins
+    : [DEFAULT_SKIN_KEY, ...savedUnlockedSkins];
+  
+    // 표준시 기준 일일 IR 대전 보상 카운트
   const [irBattleMeta, setIrBattleMeta] = useState(() => {
     const today = getStandardDateStr();
     const saved = localStorage.getItem(IR_BATTLE_STORAGE_KEY);
@@ -747,18 +754,21 @@ export default function App() {
   const skinInfo = SHELL_SKINS[skinKey];
   if (!skinInfo) return;
 
-  const isUnlocked = pet.unlockedSkins?.includes(skinKey);
+  const isDefault = skinKey === DEFAULT_SKIN_KEY;
+  const isUnlocked = isDefault || pet.unlockedSkins?.includes(skinKey);
+
   if (isUnlocked) {
     sfx.confirm();
-    setPet((p) => ({ ...p, skin: skinKey }));
+    setPet((p) => ({
+      ...p,
+      skin: skinKey,
+      unlockedSkins: Array.from(new Set([DEFAULT_SKIN_KEY, ...(p.unlockedSkins || [])])),
+    }));
     triggerReaction(`${skinInfo.name} 장착! 🎨`);
     return;
   }
 
-  const price = SANTA_SKIN_KEYS.has(skinKey)
-    ? skinInfo.price ?? 999
-    : STANDARD_SKIN_PRICE;
-
+  const price = STANDARD_SKIN_PRICE;
   if ((pet.coins || 0) < price) {
     sfx.beep();
     triggerReaction(`코인 부족! (${price}🪙 필요)`);
@@ -770,7 +780,7 @@ export default function App() {
     ...p,
     coins: (p.coins || 0) - price,
     skin: skinKey,
-    unlockedSkins: [...(p.unlockedSkins || ['SODA_BLUE']), skinKey],
+    unlockedSkins: Array.from(new Set([DEFAULT_SKIN_KEY, ...(p.unlockedSkins || []), skinKey])),
   }));
   triggerReaction(`${skinInfo.name} 해금 완료! 🎉`);
 };
@@ -955,10 +965,9 @@ const buyAttributeFruit = (biome, label) => {
   const SANTA_SKIN_KEYS = new Set(['CLASSIC_SANTA', 'ADMIN_CLASSIC_SANTA']);
   const STANDARD_SKIN_PRICE = 100;
 
-const availableShopSkins = Object.keys(SHELL_SKINS).filter((k) => {
+  const availableShopSkins = Object.keys(SHELL_SKINS).filter((k) => {
   const info = SHELL_SKINS[k];
-  if (!info || info.adminOnly || SANTA_SKIN_KEYS.has(k)) return false;
-  return !info.isSecret || pet.unlockedSkins?.includes(k);
+  return info && !info.adminOnly;
 });
   const totalSkinPages = Math.ceil(availableShopSkins.length / 4);
   const safeSkinPage = skinPage >= totalSkinPages ? 0 : skinPage;
@@ -1429,11 +1438,14 @@ const availableShopSkins = Object.keys(SHELL_SKINS).filter((k) => {
                   <div style={{ flex: 1, width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '2px' }}>
                     <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', width: '100%' }}>
                       {pagedSkins.map((key) => {
-                        const info = SHELL_SKINS[key];
-                        const unlocked = pet.unlockedSkins?.includes(key);
-                        const equipped = pet.skin === key;
-                        const canAfford = unlocked || (pet.coins || 0) >= info.price;
-
+                    const info = SHELL_SKINS[key];
+                    const isDefault = key === DEFAULT_SKIN_KEY;
+                    const unlocked = isDefault || pet.unlockedSkins?.includes(key);
+                    const equipped = pet.skin === key;
+                    const price = isDefault ? 0 : STANDARD_SKIN_PRICE;
+                    const canAfford = unlocked || (pet.coins || 0) >= price;
+                    // ... 기존 버튼 렌더링 동일, 가격 표시만 `${price}🪙`
+                  })}
                         return (
                           <button
                             key={key}
@@ -1465,8 +1477,7 @@ const availableShopSkins = Object.keys(SHELL_SKINS).filter((k) => {
                             </span>
                           </button>
                         );
-                      })}
-                    </div>
+                                          </div>
                     <button
                       onClick={() => { sfx.beep(); setSkinPage((p) => (p + 1) % totalSkinPages); }}
                       style={{
