@@ -170,9 +170,99 @@ export function reincarnateAdult(currentSpeciesId, careStats = {}, unlockedSpeci
   return picked.id === 'LEGEND_SECRET' ? resolveSecretVariant(currentSpeciesId) : picked.id;
 }
 
+// 기존 세이브/도감 키가 구버전 시크릿 ID로 저장된 경우를 대비한 마이그레이션 맵
+export const LEGACY_SECRET_ID_MAP = {
+  SECRET_SNOOPY: 'SECRET_CLOCKWORK',
+  SECRET_ANGEL: 'SECRET_PRISM_SERAPH',
+  SECRET_CAKE: 'SECRET_WAFFLE_CROWN',
+  SECRET_CHOCO: 'SECRET_CACAO_MAGMA',
+  SECRET_ASTRO: 'SECRET_NEBULA_ORBITER',
+};
+
+export const SECRET_SPECIES = {
+  SECRET_CLOCKWORK: {
+    id: 'SECRET_CLOCKWORK',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    name: '클락워크 에이스',
+    biome: 'SECRET',
+    color: '#d97706',
+    accent: '#fef3c7',
+    perk: '코인 획득 +20%',
+  },
+  SECRET_PRISM_SERAPH: {
+    id: 'SECRET_PRISM_SERAPH',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    name: '프리즘 세라핌',
+    biome: 'SECRET',
+    color: '#e0e7ff',
+    accent: '#f472b6',
+    perk: '행복도 회복 +25%',
+  },
+  SECRET_WAFFLE_CROWN: {
+    id: 'SECRET_WAFFLE_CROWN',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    name: '와플 크라운',
+    biome: 'SECRET',
+    color: '#fbbf24',
+    accent: '#fb7185',
+    perk: '포만도 유지 +20%',
+  },
+  SECRET_CACAO_MAGMA: {
+    id: 'SECRET_CACAO_MAGMA',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    name: '카카오 마그마',
+    biome: 'SECRET',
+    color: '#451a03',
+    accent: '#f59e0b',
+    perk: '대전 공격력 +20%',
+  },
+  SECRET_NEBULA_ORBITER: {
+    id: 'SECRET_NEBULA_ORBITER',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    name: '네뷸라 오비터',
+    biome: 'SECRET',
+    color: '#312e81',
+    accent: '#38bdf8',
+    perk: '경험치/속성 성장 +25%',
+  },
+};
+
+export const SECRET_CHAR_IMG_MAP = {
+  SECRET_CLOCKWORK: './chars/secret-clockwork.png',
+  SECRET_PRISM_SERAPH: './chars/secret-prism-seraph.png',
+  SECRET_WAFFLE_CROWN: './chars/secret-waffle-crown.png',
+  SECRET_CACAO_MAGMA: './chars/secret-cacao-magma.png',
+  SECRET_NEBULA_ORBITER: './chars/secret-nebula-orbiter.png',
+};
+
 export const CHAR_IMG_BASE = './chars';
 
+export function normalizeSpeciesId(speciesId) {
+  if (!speciesId) return 'BABY_MARU';
+  if (LEGACY_SECRET_ID_MAP[speciesId]) return LEGACY_SECRET_ID_MAP[speciesId];
+  return SPECIES[speciesId] || SECRET_SPECIES[speciesId] ? speciesId : 'BABY_MARU';
+}
+
 export function getSpeciesCharImg(speciesId) {
-  const id = SPECIES[speciesId] ? speciesId : 'BABY_MARU';
+  const id = normalizeSpeciesId(speciesId);
+  if (SECRET_CHAR_IMG_MAP[id]) return SECRET_CHAR_IMG_MAP[id];
   return `${CHAR_IMG_BASE}/${id.toLowerCase().replace(/_/g, '-')}.png`;
+}
+
+export function migrateUnlockedList(unlocked = []) {
+  const set = new Set();
+  for (const rawId of unlocked) {
+    set.add(normalizeSpeciesId(rawId));
+  }
+  return Array.from(set);
 }

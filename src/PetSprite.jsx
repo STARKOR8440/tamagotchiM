@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { SPECIES, getSpeciesCharImg } from './evolutionTree';
+import { SPECIES, SECRET_SPECIES, getSpeciesCharImg, normalizeSpeciesId } from './evolutionTree';
 
 function shadeColor(hex, percent) {
   if (!hex || !hex.startsWith('#')) return hex;
@@ -464,7 +464,9 @@ export default function PetSprite({
   lcdMode = false,
   size: customSize,
 }) {
-  const spec = SPECIES[speciesId] || SPECIES.BABY_MARU;
+ const normalizedId = normalizeSpeciesId(speciesId);
+  const spec = SPECIES[normalizedId] || SECRET_SPECIES[normalizedId] || SPECIES.BABY_MARU;
+  const isSecret = Boolean(spec.isSecret || String(spec.id || '').startsWith('SECRET_'));
   const size = customSize ?? (lcdMode ? 72 : 104);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -476,22 +478,29 @@ export default function PetSprite({
   const lightColor = shadeColor(baseColor, 18);
   const shadowColor = shadeColor(baseColor, -18);
 
-  const stickerOutline = spec.isLegend
+  const stickerOutline = isSecret
+    ? 'drop-shadow(1.5px 0 0 #e9d5ff) drop-shadow(-1.5px 0 0 #e9d5ff) drop-shadow(0 1.5px 0 #e9d5ff) drop-shadow(0 -1.5px 0 #e9d5ff) drop-shadow(0 0 10px rgba(168,85,247,0.55))'
+    : spec.isLegend
     ? 'drop-shadow(1.5px 0 0 #fef08a) drop-shadow(-1.5px 0 0 #fef08a) drop-shadow(0 1.5px 0 #fef08a) drop-shadow(0 -1.5px 0 #fef08a) drop-shadow(0 6px 10px rgba(250,204,21,0.5))'
     : 'drop-shadow(1.5px 0 0 #ffffff) drop-shadow(-1.5px 0 0 #ffffff) drop-shadow(0 1.5px 0 #ffffff) drop-shadow(0 -1.5px 0 #ffffff) drop-shadow(0 5px 8px rgba(15,23,42,0.32))';
 
   const bounceY = isDragging ? 0 : actionState === 'HAPPY' ? (frame === 0 ? -5 : 0) : frame === 1 ? -2 : 0;
 
-  // 스누피 원본 도트는 기본 방향이 왼쪽을 향하므로 direction 부호를 반전시켜 이동 방향과 일치시킴
-  const effectiveDir = speciesId === 'SECRET_SNOOPY' ? -direction : direction;
+  // 구버전 스누피 ID 및 신규 클락워크 에이스 반전 호환
+  const effectiveDir =
+    normalizedId === 'SECRET_SNOOPY' || normalizedId === 'SECRET_CLOCKWORK'
+      ? -direction
+      : direction;
 
   // 도트(SVG) 렌더링용 스타일
   const transformStyle = {
     transform: `scaleX(${effectiveDir}) translateY(${bounceY}px)`,
     transition: 'transform 0.14s steps(2)',
-    mixBlendMode: lcdMode ? 'normal' : 'multiply',
+    mixBlendMode: lcdMode || isSecret ? 'normal' : 'multiply',
     filter: lcdMode
       ? 'grayscale(100%) contrast(185%) brightness(92%)'
+      : isSecret
+      ? 'drop-shadow(0 0 12px rgba(168,85,247,0.55)) drop-shadow(0 6px 12px rgba(15,23,42,0.35))'
       : spec.isLegend
       ? 'drop-shadow(0 6px 12px rgba(250,204,21,0.55))'
       : 'drop-shadow(0 4px 8px rgba(15,23,42,0.22))',
@@ -501,10 +510,13 @@ export default function PetSprite({
   const imgStyle = {
     transform: `scaleX(${effectiveDir}) translateY(${bounceY}px)`,
     transition: 'transform 0.14s steps(2)',
+    mixBlendMode: lcdMode || isSecret ? 'normal' : 'multiply',
     filter: lcdMode
       ? 'grayscale(100%) contrast(185%) brightness(92%)'
+      : isSecret
+      ? 'drop-shadow(0 0 12px rgba(168,85,247,0.55)) drop-shadow(0 6px 12px rgba(15,23,42,0.35))'
       : spec.isLegend
-      ? 'drop-shadow(0 6px 12px rgba(250,204,21,0.55))'
+      ? 'drop-shadow(0 6px 10px rgba(250,204,21,0.55))'
       : 'drop-shadow(0 6px 10px rgba(15,23,42,0.32))',
   };
 

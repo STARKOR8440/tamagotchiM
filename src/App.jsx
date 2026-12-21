@@ -16,6 +16,9 @@ import {
 } from './evolutionTree';
 import { sfx } from './sound';
 
+const migratedSpeciesId = normalizeSpeciesId(pet.speciesId);
+const migratedUnlocked = migrateUnlockedList(pet.unlockedSpecies);
+
 const STORAGE_KEY = 'mobile_tamagotchi_pwa_v2';
 const LEGACY_STORAGE_KEYS = ['mobile_tamagotchi_pwa_v1'];
 const IR_BATTLE_STORAGE_KEY = 'tamagotchi_ir_battle_v1';
