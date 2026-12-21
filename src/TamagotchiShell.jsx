@@ -212,6 +212,8 @@ export default function TamagotchiShell({
   debugHitboxes = false,
   children,
 }) {
+  const safeSkinKey = SHELL_SKINS[skinKey] ? skinKey : FALLBACK_SKIN;
+  const skin = SHELL_SKINS[safeSkinKey] || Object.values(SHELL_SKINS)[0];
   const skin = SHELL_SKINS[skinKey] || FALLBACK_SKIN;
   const shellSize = skin.shellSize || DEFAULT_SHELL_LAYOUT.shellSize;
   const layout = {
