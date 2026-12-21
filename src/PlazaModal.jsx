@@ -163,30 +163,48 @@ export default function PlazaModal({
   }, [joinedRoom]);
 
   const postChatMessage = async (text, isSystem = false) => {
-    if (!text.trim()) return;
-    const msgObj = {
-      sender: nickname,
-      senderId: userId,
-      avatarId,
-      text: text.trim().slice(0, 50),
-      isSystem,
-      ts: Date.now(),
-    };
+  const cleanText = String(text || '').trim().slice(0, 50);
+  if (!cleanText) return;
 
-    if (!isFirebaseConfigured()) {
-      setMessages((prev) => [...prev, { id: String(Date.now()), ...msgObj }]);
-      return;
-    }
-
-    try {
-      await fetch(`${FIREBASE_DB_URL}/plaza/messages.json`, {
-        method: 'POST',
-        body: JSON.stringify(msgObj),
-      });
-    } catch {
-      // 무시
-    }
+  const msgObj = {
+    sender: nickname || '다마친구',
+    senderId: userId,
+    avatarId,
+    text: cleanText,
+    isSystem,
+    ts: Date.now(),
   };
+
+  if (!isFirebaseConfigured()) {
+    setMessages((prev) => [...prev, { id: `local_${Date.now()}`, ...msgObj }]);
+    return;
+  }
+
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/plaza/messages.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(msgObj),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const created = await res.json();
+    const newId = created?.name || `tmp_${Date.now()}`;
+    setMessages((prev) =>
+      prev.some((m) => m.id === newId) ? prev : [...prev.slice(-29), { id: newId, ...msgObj }]
+    );
+  } catch {
+    setMessages((prev) => [
+      ...prev.slice(-29),
+      {
+        id: `err_${Date.now()}`,
+        sender: '안내',
+        text: '메시지 전송에 실패했습니다. DB 규칙/연결을 확인해 주세요.',
+        isSystem: true,
+        ts: Date.now(),
+      },
+    ]);
+  }
+};
 
   const handleChatSubmit = (e) => {
     e.preventDefault();

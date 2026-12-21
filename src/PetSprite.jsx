@@ -1,9 +1,5 @@
-import React from 'react';
-import { SPECIES } from './evolutionTree';
 import React, { useState, useEffect } from 'react';
 import { SPECIES, getSpeciesCharImg } from './evolutionTree';
-
-
 
 function shadeColor(hex, percent) {
   if (!hex || !hex.startsWith('#')) return hex;
@@ -30,58 +26,7 @@ function SecretPixelSprite({ sprite, frame, size, transformStyle }) {
   );
 }
 
-export default function PetSprite({
-  speciesId = 'BABY_MARU',
-  direction = 1,
-  frame = 0,
-  actionState = 'IDLE',
-  isDragging = false,
-  isSleeping = false,
-  isDirty = false,
-  isOverheated = false,
-  lcdMode = false,
-}) {}
-  const spec = SPECIES[speciesId] || SPECIES.BABY_MARU;
-  const size = lcdMode ? 72 : 104;
-  const [imgFailed, setImgFailed] = useState(false);
-
-  useEffect(() => {
-    setImgFailed(false);
-  }, [speciesId]);
-
-  const effectiveDir = speciesId === 'SECRET_SNOOPY' ? -direction : direction;
-  const bounceY = isDragging ? 0 : actionState === 'HAPPY' ? (frame === 0 ? -5 : 0) : frame === 1 ? -2 : 0;
-
-  const transformStyle = {
-    transform: `scaleX(${effectiveDir}) translateY(${bounceY}px)`,
-    transition: 'transform 0.14s steps(2)',
-    filter: lcdMode
-      ? 'grayscale(100%) contrast(185%) brightness(92%)'
-      : spec.isLegend
-      ? 'drop-shadow(0 6px 12px rgba(250,204,21,0.55))'
-      : 'drop-shadow(0 6px 10px rgba(15,23,42,0.32))',
-  };
-
-  if (!imgFailed) {
-    return (
-      <img
-        src={getSpeciesCharImg(spec.id)}
-        alt={spec.name}
-        draggable={false}
-        onError={() => setImgFailed(true)}
-        style={{
-          width: `${size}px`,
-          height: `${size}px`,
-          objectFit: 'contain',
-          userSelect: 'none',
-          pointerEvents: 'none',
-          ...transformStyle,
-        }}
-      />
-    );
-  }
-
-  const SECRET_SPRITES = {
+const SECRET_SPRITES = {
   // 1. 보안관 우디
   SECRET_WOODY: {
     palette: {
@@ -517,9 +462,15 @@ export default function PetSprite({
   isDirty = false,
   isOverheated = false,
   lcdMode = false,
+  size: customSize,
 }) {
   const spec = SPECIES[speciesId] || SPECIES.BABY_MARU;
-  const size = lcdMode ? 72 : 104;
+  const size = customSize ?? (lcdMode ? 72 : 104);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [speciesId]);
 
   const baseColor = isOverheated ? '#fca5a5' : spec.color;
   const lightColor = shadeColor(baseColor, 18);
@@ -534,11 +485,43 @@ export default function PetSprite({
   // 스누피 원본 도트는 기본 방향이 왼쪽을 향하므로 direction 부호를 반전시켜 이동 방향과 일치시킴
   const effectiveDir = speciesId === 'SECRET_SNOOPY' ? -direction : direction;
 
+  // 도트(SVG) 렌더링용 스타일
   const transformStyle = {
     transform: `scaleX(${effectiveDir}) translateY(${bounceY}px)`,
     transition: 'transform 0.14s steps(2)',
     filter: lcdMode ? 'grayscale(100%) contrast(235%) brightness(84%)' : stickerOutline,
   };
+
+  // 이미지(PNG) 렌더링용 스타일
+  const imgStyle = {
+    transform: `scaleX(${effectiveDir}) translateY(${bounceY}px)`,
+    transition: 'transform 0.14s steps(2)',
+    filter: lcdMode
+      ? 'grayscale(100%) contrast(185%) brightness(92%)'
+      : spec.isLegend
+      ? 'drop-shadow(0 6px 12px rgba(250,204,21,0.55))'
+      : 'drop-shadow(0 6px 10px rgba(15,23,42,0.32))',
+  };
+
+  // 캐릭터 이미지 우선, 로드 실패 시 아래 도트 스프라이트로 폴백
+  if (!imgFailed) {
+    return (
+      <img
+        src={getSpeciesCharImg(spec.id)}
+        alt={spec.name}
+        draggable={false}
+        onError={() => setImgFailed(true)}
+        style={{
+          width: `${size}px`,
+          height: `${size}px`,
+          objectFit: 'contain',
+          userSelect: 'none',
+          pointerEvents: 'none',
+          ...imgStyle,
+        }}
+      />
+    );
+  }
 
   if (SECRET_SPRITES[speciesId]) {
     return (
