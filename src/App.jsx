@@ -26,6 +26,7 @@ const MENU_IDS = ['FEED', 'PLAY', 'CLEAN', 'SHOP', 'STATUS', 'DEX'];
 const DEV_PASSCODE = '0330';
 
 const DEFAULT_SKIN_KEY = 'CLASSIC_SANTA';
+const SKIN_MIGRATION_VERSION = 2;
 const STANDARD_SKIN_PRICE = 100;
 const ENERGY_DRINK_PRICE = 20;
 const ATTRIBUTE_FRUIT_PRICE = 50;
@@ -154,6 +155,7 @@ const INITIAL_STATE = {
   speciesId: 'EGG',
   skin: DEFAULT_SKIN_KEY,
   unlockedSkins: [DEFAULT_SKIN_KEY],
+  skinMigrationVersion: SKIN_MIGRATION_VERSION,
   careStats: { sky: 1, land: 1, water: 1 },
   unlockedSpecies: ['EGG'],
   secretHistory: [],
@@ -201,13 +203,21 @@ export default function App() {
       const isAdult = savedSpec.stage === 'ADULT';
       const nextClean = Math.max(0, (parsed.cleanliness ?? 90) - decay);
 
-      const savedUnlockedSkins = Array.isArray(parsed.unlockedSkins)
+      // 무료 시절에 해금된 스킨 내역 1회 초기화 (이후 구매 내역은 유지)
+      const needsSkinReset = (parsed.skinMigrationVersion ?? 0) < SKIN_MIGRATION_VERSION;
+      const savedUnlockedSkins = needsSkinReset
+        ? [DEFAULT_SKIN_KEY]
+        : Array.isArray(parsed.unlockedSkins)
         ? parsed.unlockedSkins.filter((k) => Boolean(SHELL_SKINS[k]))
         : [DEFAULT_SKIN_KEY];
       const nextUnlockedSkins = savedUnlockedSkins.includes(DEFAULT_SKIN_KEY)
         ? savedUnlockedSkins
         : [DEFAULT_SKIN_KEY, ...savedUnlockedSkins];
-      const savedSkin = SHELL_SKINS[parsed.skin] ? parsed.skin : DEFAULT_SKIN_KEY;
+      const savedSkin = needsSkinReset
+        ? DEFAULT_SKIN_KEY
+        : SHELL_SKINS[parsed.skin]
+        ? parsed.skin
+        : DEFAULT_SKIN_KEY;
 
       // 구버전 세이브에 stageAgeSeconds가 없으면 누적 ageSeconds가 임계값을 넘겨 즉시 스킵되는 것을 방지
       const baseStageAge =
@@ -236,6 +246,7 @@ export default function App() {
         secretHistory: normalizedSecretHistory,
         skin: savedSkin,
         unlockedSkins: nextUnlockedSkins,
+        skinMigrationVersion: SKIN_MIGRATION_VERSION,
         hunger: Math.max(0, (parsed.hunger ?? 75) - decay),
         happiness: Math.max(0, (parsed.happiness ?? 75) - decay),
         cleanliness: nextClean,
