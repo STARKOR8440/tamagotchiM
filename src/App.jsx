@@ -449,7 +449,9 @@ export default function App() {
       setNowTs(tickNow);
 
       setPet((prev) => {
-        const nextAge = prev.ageSeconds + 1;
+        const nextAge = (prev.ageSeconds || 0) + 1;
+        const prevStageAge = prev.stageAgeSeconds ?? prev.ageSeconds ?? 0;
+        let nextStageAge = prevStageAge + 1;
         const currentSpec = SPECIES[prev.speciesId] || SPECIES.EGG;
         const isAdult = currentSpec.stage === 'ADULT';
         const nextAdultSec = isAdult ? (prev.adultSeconds || 0) + 1 : 0;
@@ -468,19 +470,19 @@ export default function App() {
           adultEnteredAt: nextAdultEnteredAt,
         };
 
-        const evoStatus = checkEvolutionStatus({ ...prev, ageSeconds: nextAge });
-        if (evoStatus.ready) {
-          const nextSpeciesId = evolveCrossRandom(currentSpec.stage, prev.careStats, prev);
-          const applied = applyEvolvedState(prev, nextSpeciesId);
-          evolvedPatch = {
-            speciesId: applied.speciesId,
-            plazaAvatarId: applied.plazaAvatarId,
-            unlockedSpecies: applied.unlockedSpecies,
-            secretHistory: applied.secretHistory,
-            skin: applied.skin,
-            unlockedSkins: applied.unlockedSkins,
-            adultEnteredAt: applied.adultEnteredAt,
-          };
+        cconst evoStatus = checkEvolutionStatus({
+                ...prev,
+                ageSeconds: nextAge,
+                stageAgeSeconds: nextStageAge,
+              });
+              if (evoStatus.ready) {
+                const nextSpeciesId = evolveCrossRandom(currentSpec.stage, prev.careStats, prev);
+                const applied = applyEvolvedState(prev, nextSpeciesId);
+                nextStageAge = 0; // 다음 단계 카운트 0부터 재시작
+                evolvedPatch = {
+                  ...applied,
+                  stageAgeSeconds: 0,
+                };
           sfx.evolve();
           triggerAction('HAPPY');
           triggerReaction(

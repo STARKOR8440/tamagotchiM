@@ -177,18 +177,25 @@ export function resolveSecretVariant(currentSpeciesId = '') {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+export const STAGE_EVOLUTION_SECONDS = {
+  EGG: 300,
+  BABY: 3600,
+  KID: 21600,
+  TEEN: 86400,
+};
+
 export function checkEvolutionStatus(pet) {
   const normalizedId = normalizeSpeciesId(pet?.speciesId);
   const currentSpec = SPECIES[normalizedId] || SPECIES.EGG;
-  const age = pet?.ageSeconds || 0;
+  const stageAge = Math.max(0, Number(pet?.stageAgeSeconds ?? pet?.ageSeconds ?? 0));
 
   if (currentSpec.stage === 'EGG') {
-    if (age >= 300) return { ready: true };
+    if (stageAge >= STAGE_EVOLUTION_SECONDS.EGG) return { ready: true };
     return { ready: false, reason: '' };
   }
 
   if (currentSpec.stage === 'BABY') {
-    if (age < 3600) return { ready: false, reason: '' };
+    if (stageAge < STAGE_EVOLUTION_SECONDS.BABY) return { ready: false, reason: '' };
     if ((pet?.hunger ?? 0) < 50 || (pet?.happiness ?? 0) < 50) {
       return { ready: false, reason: '배고프고 심심해서 진화 못 해!' };
     }
@@ -196,7 +203,7 @@ export function checkEvolutionStatus(pet) {
   }
 
   if (currentSpec.stage === 'KID') {
-    if (age < 21600) return { ready: false, reason: '' };
+    if (stageAge < STAGE_EVOLUTION_SECONDS.KID) return { ready: false, reason: '' };
     if ((pet?.gameWins || 0) < 2) {
       return { ready: false, reason: `미니게임 ${2 - (pet.gameWins || 0)}승 더 필요해!` };
     }
@@ -204,7 +211,7 @@ export function checkEvolutionStatus(pet) {
   }
 
   if (currentSpec.stage === 'TEEN') {
-    if (age < 86400) return { ready: false, reason: '' };
+    if (stageAge < STAGE_EVOLUTION_SECONDS.TEEN) return { ready: false, reason: '' };
     if ((pet?.poopCount || 0) > 0 || (pet?.hunger ?? 0) < 40) {
       return { ready: false, reason: '주변이 깨끗하고 배불러야 진화해!' };
     }
