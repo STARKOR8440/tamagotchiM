@@ -793,9 +793,9 @@ export default function App() {
     setLcdScreen('PET');
   };
 
-  // buyAttributeFruit (50🪙 -> 속성 +3, 행복 +5)
- const buyAttributeFruit = (biome, label) => {
-  const price = 50;
+  // buyAttributeFruit (35🪙 -> 속성 +6, 행복 +8)
+const buyAttributeFruit = (biome, label) => {
+  const price = 35;
   if (pet.coins < price) {
     sfx.beep();
     triggerReaction(`${price}🪙가 필요해요!`);
@@ -806,10 +806,10 @@ export default function App() {
   setPet((p) => ({
     ...p,
     coins: p.coins - price,
-    happiness: Math.min(100, (p.happiness || 0) + 5),
-    careStats: applyStatDelta(p.careStats, { [biome]: 3 }),
+    happiness: Math.min(100, (p.happiness || 0) + 8),
+    careStats: applyStatDelta(p.careStats, { [biome]: 6 }),
   }));
-  triggerReaction(`${label} 열매 섭취! (+3, 행복+5) 🍎`);
+  triggerReaction(`${label} 열매 섭취! (+6, 행복+8) 🍎`);
   setLcdScreen('PET');
 };
 
