@@ -1,3 +1,91 @@
+export const CHAR_IMG_BASE = './chars';
+
+// 기존 세이브/도감 키가 구버전 시크릿 ID로 저장된 경우를 대비한 마이그레이션 맵
+export const LEGACY_SECRET_ID_MAP = {
+  SECRET_SNOOPY: 'SECRET_CLOCKWORK',
+  SECRET_ANGEL: 'SECRET_PRISM_SERAPH',
+  SECRET_CAKE: 'SECRET_WAFFLE_CROWN',
+  SECRET_CHOCO: 'SECRET_CACAO_MAGMA',
+  SECRET_ASTRO: 'SECRET_NEBULA_ORBITER',
+  SECRET_WOODY: 'SECRET_CLOCKWORK',
+  SECRET_GROGU: 'SECRET_PRISM_SERAPH',
+  SECRET_KITTY: 'SECRET_WAFFLE_CROWN',
+  SECRET_R2D2: 'SECRET_CACAO_MAGMA',
+};
+
+export const SECRET_SPECIES = {
+  SECRET_CLOCKWORK: {
+    id: 'SECRET_CLOCKWORK',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    isSecretVariant: true,
+    bonusSkin: 'SECRET_CLOCKWORK',
+    name: '클락워크 에이스',
+    biome: 'SECRET',
+    color: '#d97706',
+    ear: 'clockwork',
+    accent: '#fef3c7',
+    perk: '코인 획득 +20%',
+  },
+  SECRET_PRISM_SERAPH: {
+    id: 'SECRET_PRISM_SERAPH',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    isSecretVariant: true,
+    bonusSkin: 'SECRET_PRISM_SERAPH',
+    name: '프리즘 세라핌',
+    biome: 'SECRET',
+    color: '#e0e7ff',
+    ear: 'prism',
+    accent: '#f472b6',
+    perk: '행복도 회복 +25%',
+  },
+  SECRET_WAFFLE_CROWN: {
+    id: 'SECRET_WAFFLE_CROWN',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    isSecretVariant: true,
+    bonusSkin: 'SECRET_WAFFLE_CROWN',
+    name: '와플 크라운',
+    biome: 'SECRET',
+    color: '#fbbf24',
+    ear: 'waffle',
+    accent: '#fb7185',
+    perk: '포만도 유지 +20%',
+  },
+  SECRET_CACAO_MAGMA: {
+    id: 'SECRET_CACAO_MAGMA',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    isSecretVariant: true,
+    bonusSkin: 'SECRET_CACAO_MAGMA',
+    name: '카카오 마그마',
+    biome: 'SECRET',
+    color: '#451a03',
+    ear: 'cacao',
+    accent: '#f59e0b',
+    perk: '대전 공격력 +20%',
+  },
+  SECRET_NEBULA_ORBITER: {
+    id: 'SECRET_NEBULA_ORBITER',
+    stage: 'ADULT',
+    isLegend: true,
+    isSecret: true,
+    isSecretVariant: true,
+    bonusSkin: 'SECRET_NEBULA_ORBITER',
+    name: '네뷸라 오비터',
+    biome: 'SECRET',
+    color: '#312e81',
+    ear: 'nebula',
+    accent: '#38bdf8',
+    perk: '경험치/속성 성장 +25%',
+  },
+};
+
 export const SECRET_CHAR_IMG_MAP = {
   SECRET_CLOCKWORK: './chars/secret-clockwork.png',
   SECRET_PRISM_SERAPH: './chars/secret-prism-seraph.png',
@@ -6,27 +94,6 @@ export const SECRET_CHAR_IMG_MAP = {
   SECRET_NEBULA_ORBITER: './chars/secret-nebula-orbiter.png',
 };
 
-export const CHAR_IMG_BASE = './chars';
-
-export function normalizeSpeciesId(speciesId) {
-  if (!speciesId) return 'BABY_MARU';
-  if (LEGACY_SECRET_ID_MAP[speciesId]) return LEGACY_SECRET_ID_MAP[speciesId];
-  return SPECIES[speciesId] || SECRET_SPECIES[speciesId] ? speciesId : 'BABY_MARU';
-}
-
-export function getSpeciesCharImg(speciesId) {
-  const id = normalizeSpeciesId(speciesId);
-  if (SECRET_CHAR_IMG_MAP[id]) return SECRET_CHAR_IMG_MAP[id];
-  return `${CHAR_IMG_BASE}/${id.toLowerCase().replace(/_/g, '-')}.png`;
-}
-
-export function migrateUnlockedList(unlocked = []) {
-  const set = new Set();
-  for (const rawId of unlocked) {
-    set.add(normalizeSpeciesId(rawId));
-  }
-  return Array.from(set);
-}
 export const SPECIES = {
   // 0단계: 알 (1종)
   EGG: { id: 'EGG', stage: 'EGG', name: '신비한 알', biome: 'ALL', color: '#fef08a', ear: 'none' },
@@ -78,30 +145,42 @@ export const SPECIES = {
   LEGEND_SECRET: { id: 'LEGEND_SECRET', stage: 'ADULT', isLegend: true, name: '시크릿 스페이스', biome: 'LEGEND', color: '#1e1b4b', ear: 'secret', accent: '#facc15' },
 
   // 6단계(도감 미표시 시크릿 변신 5종): LEGEND_SECRET 당첨 시 랜덤 변신 & 전용 스킨 지급
-  SECRET_WOODY: { id: 'SECRET_WOODY', stage: 'ADULT', isLegend: true, isSecretVariant: true, bonusSkin: 'SECRET_TOYSTORY', name: '보안관 우디', biome: 'LEGEND', color: '#facc15', ear: 'woody', accent: '#ef4444' },
-  SECRET_GROGU: { id: 'SECRET_GROGU', stage: 'ADULT', isLegend: true, isSecretVariant: true, bonusSkin: 'SECRET_GROGU', name: '베이비 그로구', biome: 'LEGEND', color: '#86efac', ear: 'grogu', accent: '#d6d3d1' },
-  SECRET_KITTY: { id: 'SECRET_KITTY', stage: 'ADULT', isLegend: true, isSecretVariant: true, bonusSkin: 'SECRET_KITTY', name: '리본 헬로키티', biome: 'LEGEND', color: '#ffffff', ear: 'kitty', accent: '#ef4444' },
-  SECRET_R2D2: { id: 'SECRET_R2D2', stage: 'ADULT', isLegend: true, isSecretVariant: true, bonusSkin: 'SECRET_R2D2', name: '드로이드 R2-D2', biome: 'LEGEND', color: '#f8fafc', ear: 'r2d2', accent: '#2563eb' },
-  SECRET_SNOOPY: { id: 'SECRET_SNOOPY', stage: 'ADULT', isLegend: true, isSecretVariant: true, bonusSkin: 'SECRET_PEANUTS', name: '피너츠 스누피', biome: 'LEGEND', color: '#ffffff', ear: 'snoopy', accent: '#ef4444' },
+  ...SECRET_SPECIES,
 };
 
-export const SECRET_VARIANTS = [
-  'SECRET_WOODY',
-  'SECRET_GROGU',
-  'SECRET_KITTY',
-  'SECRET_R2D2',
-  'SECRET_SNOOPY',
-];
+export const SECRET_VARIANTS = Object.keys(SECRET_SPECIES);
+
+export function normalizeSpeciesId(speciesId) {
+  if (!speciesId) return 'BABY_MARU';
+  const mapped = LEGACY_SECRET_ID_MAP[speciesId] || speciesId;
+  return SPECIES[mapped] || SECRET_SPECIES[mapped] ? mapped : 'BABY_MARU';
+}
+
+export function getSpeciesCharImg(speciesId) {
+  const id = normalizeSpeciesId(speciesId);
+  if (SECRET_CHAR_IMG_MAP[id]) return SECRET_CHAR_IMG_MAP[id];
+  return `${CHAR_IMG_BASE}/${id.toLowerCase().replace(/_/g, '-')}.png`;
+}
+
+export function migrateUnlockedList(unlocked = []) {
+  const set = new Set();
+  for (const rawId of unlocked || []) {
+    set.add(normalizeSpeciesId(rawId));
+  }
+  return Array.from(set);
+}
 
 export function resolveSecretVariant(currentSpeciesId = '') {
-  const candidates = SECRET_VARIANTS.filter((id) => id !== currentSpeciesId);
+  const normalizedCurrent = normalizeSpeciesId(currentSpeciesId);
+  const candidates = SECRET_VARIANTS.filter((id) => id !== normalizedCurrent);
   const pool = candidates.length > 0 ? candidates : SECRET_VARIANTS;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
 export function checkEvolutionStatus(pet) {
-  const currentSpec = SPECIES[pet.speciesId] || SPECIES.EGG;
-  const age = pet.ageSeconds;
+  const normalizedId = normalizeSpeciesId(pet?.speciesId);
+  const currentSpec = SPECIES[normalizedId] || SPECIES.EGG;
+  const age = pet?.ageSeconds || 0;
 
   if (currentSpec.stage === 'EGG') {
     if (age >= 300) return { ready: true };
@@ -110,7 +189,7 @@ export function checkEvolutionStatus(pet) {
 
   if (currentSpec.stage === 'BABY') {
     if (age < 3600) return { ready: false, reason: '' };
-    if (pet.hunger < 50 || pet.happiness < 50) {
+    if ((pet?.hunger ?? 0) < 50 || (pet?.happiness ?? 0) < 50) {
       return { ready: false, reason: '배고프고 심심해서 진화 못 해!' };
     }
     return { ready: true };
@@ -118,7 +197,7 @@ export function checkEvolutionStatus(pet) {
 
   if (currentSpec.stage === 'KID') {
     if (age < 21600) return { ready: false, reason: '' };
-    if ((pet.gameWins || 0) < 2) {
+    if ((pet?.gameWins || 0) < 2) {
       return { ready: false, reason: `미니게임 ${2 - (pet.gameWins || 0)}승 더 필요해!` };
     }
     return { ready: true };
@@ -126,7 +205,7 @@ export function checkEvolutionStatus(pet) {
 
   if (currentSpec.stage === 'TEEN') {
     if (age < 86400) return { ready: false, reason: '' };
-    if (pet.poopCount > 0 || pet.hunger < 40) {
+    if ((pet?.poopCount || 0) > 0 || (pet?.hunger ?? 0) < 40) {
       return { ready: false, reason: '주변이 깨끗하고 배불러야 진화해!' };
     }
     return { ready: true };
@@ -135,7 +214,7 @@ export function checkEvolutionStatus(pet) {
   return { ready: false, reason: '' };
 }
 
-export function evolveCrossRandom(currentStage, careStats, petState = {}) {
+export function evolveCrossRandom(currentStage, careStats = {}, petState = {}) {
   const { sky = 1, land = 1, water = 1 } = careStats;
 
   const targetStage =
@@ -181,88 +260,22 @@ export function evolveCrossRandom(currentStage, careStats, petState = {}) {
 export function reincarnateAdult(currentSpeciesId, careStats = {}, unlockedSpecies = [], gameWins = 0) {
   const { sky = 1, land = 1, water = 1 } = careStats;
   const isLegendQualified = sky >= 50 && land >= 50 && water >= 50 && gameWins >= 50;
+  const normalizedCurrent = normalizeSpeciesId(currentSpeciesId);
+  const normalizedUnlocked = migrateUnlockedList(unlockedSpecies);
 
   const allAdults = Object.values(SPECIES).filter(
-    (s) => s.stage === 'ADULT' && !s.isSecretVariant && s.id !== currentSpeciesId
+    (s) => s.stage === 'ADULT' && !s.isSecretVariant && s.id !== normalizedCurrent
   );
 
   const candidatePool = isLegendQualified
     ? allAdults
     : allAdults.filter((s) => !s.isLegend);
 
-  const uncollected = candidatePool.filter((s) => !unlockedSpecies.includes(s.id));
+  const uncollected = candidatePool.filter((s) => !normalizedUnlocked.includes(s.id));
   const finalPool = uncollected.length > 0 ? uncollected : candidatePool;
 
   const picked = finalPool[Math.floor(Math.random() * finalPool.length)];
   if (!picked) return SPECIES.ADULT_MAMETCHI.id;
 
-  return picked.id === 'LEGEND_SECRET' ? resolveSecretVariant(currentSpeciesId) : picked.id;
+  return picked.id === 'LEGEND_SECRET' ? resolveSecretVariant(normalizedCurrent) : picked.id;
 }
-
-// 기존 세이브/도감 키가 구버전 시크릿 ID로 저장된 경우를 대비한 마이그레이션 맵
-export const LEGACY_SECRET_ID_MAP = {
-  SECRET_SNOOPY: 'SECRET_CLOCKWORK',
-  SECRET_ANGEL: 'SECRET_PRISM_SERAPH',
-  SECRET_CAKE: 'SECRET_WAFFLE_CROWN',
-  SECRET_CHOCO: 'SECRET_CACAO_MAGMA',
-  SECRET_ASTRO: 'SECRET_NEBULA_ORBITER',
-};
-
-export const SECRET_SPECIES = {
-  SECRET_CLOCKWORK: {
-    id: 'SECRET_CLOCKWORK',
-    stage: 'ADULT',
-    isLegend: true,
-    isSecret: true,
-    name: '클락워크 에이스',
-    biome: 'SECRET',
-    color: '#d97706',
-    accent: '#fef3c7',
-    perk: '코인 획득 +20%',
-  },
-  SECRET_PRISM_SERAPH: {
-    id: 'SECRET_PRISM_SERAPH',
-    stage: 'ADULT',
-    isLegend: true,
-    isSecret: true,
-    name: '프리즘 세라핌',
-    biome: 'SECRET',
-    color: '#e0e7ff',
-    accent: '#f472b6',
-    perk: '행복도 회복 +25%',
-  },
-  SECRET_WAFFLE_CROWN: {
-    id: 'SECRET_WAFFLE_CROWN',
-    stage: 'ADULT',
-    isLegend: true,
-    isSecret: true,
-    name: '와플 크라운',
-    biome: 'SECRET',
-    color: '#fbbf24',
-    accent: '#fb7185',
-    perk: '포만도 유지 +20%',
-  },
-  SECRET_CACAO_MAGMA: {
-    id: 'SECRET_CACAO_MAGMA',
-    stage: 'ADULT',
-    isLegend: true,
-    isSecret: true,
-    name: '카카오 마그마',
-    biome: 'SECRET',
-    color: '#451a03',
-    accent: '#f59e0b',
-    perk: '대전 공격력 +20%',
-  },
-  SECRET_NEBULA_ORBITER: {
-    id: 'SECRET_NEBULA_ORBITER',
-    stage: 'ADULT',
-    isLegend: true,
-    isSecret: true,
-    name: '네뷸라 오비터',
-    biome: 'SECRET',
-    color: '#312e81',
-    accent: '#38bdf8',
-    perk: '경험치/속성 성장 +25%',
-  },
-};
-
