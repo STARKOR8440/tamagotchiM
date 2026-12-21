@@ -489,7 +489,12 @@ export default function PetSprite({
   const transformStyle = {
     transform: `scaleX(${effectiveDir}) translateY(${bounceY}px)`,
     transition: 'transform 0.14s steps(2)',
-    filter: lcdMode ? 'grayscale(100%) contrast(235%) brightness(84%)' : stickerOutline,
+    mixBlendMode: lcdMode ? 'normal' : 'multiply',
+    filter: lcdMode
+      ? 'grayscale(100%) contrast(185%) brightness(92%)'
+      : spec.isLegend
+      ? 'drop-shadow(0 6px 12px rgba(250,204,21,0.55))'
+      : 'drop-shadow(0 4px 8px rgba(15,23,42,0.22))',
   };
 
   // 이미지(PNG) 렌더링용 스타일

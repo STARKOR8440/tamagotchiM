@@ -194,13 +194,12 @@ export default function EvolutionDexModal({
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            overflow: 'hidden',
             padding: '4px',
             boxSizing: 'border-box',
           }}
         >
           {isSelectedUnlocked ? (
-            <PetSprite speciesId={displaySpec.id} frame={0} lcdMode={false} />
+            <PetSprite speciesId={displaySpec.id} frame={0} lcdMode={false} size={62} />
           ) : (
             <span style={{ fontSize: '26px', color: '#94a3b8', fontWeight: '900' }}>?</span>
           )}
@@ -320,14 +319,14 @@ export default function EvolutionDexModal({
                         <div
                           style={{
                             width: '100%',
-                            height: '40px',
+                            height: '52px',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            overflow: 'hidden',
+                            overflow: 'visible',
                           }}
                         >
-                          <PetSprite speciesId={spriteToShow} frame={0} lcdMode={false} />
+                          <PetSprite speciesId={spriteToShow} frame={0} lcdMode={false} size={48} />
                         </div>
                       ) : (
                         <div
