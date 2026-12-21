@@ -1675,23 +1675,27 @@ export default function App() {
         maxHeight: '100%',
       }}
     >
-      {heartBursts.map((id) => (
-        <span
-          key={id}
-          style={{
-            position: 'absolute',
-            top: '-6px',
-            left: '50%',
-            fontSize: '12px',
-            pointerEvents: 'none',
-            zIndex: 12,
-            animation: 'petFloatHeart 0.9s ease-out forwards',
-          }}
-        >
-          💕
-        </span>
-      ))}
-
+      {heartBursts.map((id, idx) => {
+  const offsetX = idx % 2 === 0 ? -12 : 12;
+  return (
+    <span
+      key={id}
+      style={{
+        position: 'absolute',
+        top: '30%',
+        left: `calc(50% + ${offsetX}px)`,
+        fontSize: '13px',
+        lineHeight: 1,
+        pointerEvents: 'none',
+        zIndex: 12,
+        textShadow: '0 1px 4px rgba(15, 23, 42, 0.35)',
+        animation: 'petFloatHeart 0.9s ease-out forwards',
+      }}
+    >
+      💕
+    </span>
+  );
+})}
       <div
         style={{
           animation: isSleeping ? 'none' : 'petBreathe 2.4s ease-in-out infinite',
