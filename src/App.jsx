@@ -1621,138 +1621,148 @@ export default function App() {
   </div>
 )}
 
+{lcdScreen === 'PET' && (
+  <div
+    style={{
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      overflow: 'hidden',
+      boxSizing: 'border-box',
+    }}
+  >
+    {/* 상단 반응 말풍선 */}
+    {reaction && (
+      <div
+        style={{
+          position: 'absolute',
+          top: '4px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 10,
+          fontSize: '8.5px',
+          fontWeight: '800',
+          color: '#0f172a',
+          background: 'rgba(255,255,255,0.92)',
+          border: '1px solid rgba(15,23,42,0.2)',
+          padding: '1.5px 6px',
+          borderRadius: '6px',
+          maxWidth: '92%',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {reaction}
+      </div>
+    )}
 
-            {lcdScreen === 'PET' && (
-              <div
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'flex-end',
-                  paddingBottom: '6px',
-                  boxSizing: 'border-box',
-                }}
-              >
-                {/* 상단 반응 말풍선 */}
-                {reaction && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '2px',
-                      zIndex: 10,
-                      fontSize: '8.5px',
-                      fontWeight: '800',
-                      color: '#0f172a',
-                      background: 'rgba(255,255,255,0.92)',
-                      border: '1px solid rgba(15,23,42,0.2)',
-                      padding: '1.5px 6px',
-                      borderRadius: '6px',
-                      textAlign: 'center',
-                      maxWidth: '92%',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {reaction}
-                  </div>
-                )}
+    {/* 공통 바닥선 기준 영역 (하단 경계에서 띄움) */}
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: '18px',
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+        pointerEvents: 'none',
+      }}
+    >
+      {/* 좌우 어슬렁거리는 캐릭터 + 그림자 */}
+      <div
+        onClick={handlePetTouch}
+        style={{
+          position: 'relative',
+          display: 'inline-flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          cursor: 'pointer',
+          pointerEvents: 'auto',
+          transform: `translateX(${walkX}px)`,
+          transition: 'transform 0.55s ease-in-out',
+        }}
+      >
+        {heartBursts.map((id) => (
+          <span
+            key={id}
+            style={{
+              position: 'absolute',
+              top: '-4px',
+              left: '50%',
+              fontSize: '12px',
+              pointerEvents: 'none',
+              zIndex: 12,
+              animation: 'petFloatHeart 0.9s ease-out forwards',
+            }}
+          >
+            💕
+          </span>
+        ))}
 
-                {/* 좌우 어슬렁거리는 캐릭터 + 그림자 래퍼 */}
-                <div
-                  onClick={handlePetTouch}
-                  style={{
-                    position: 'relative',
-                    display: 'inline-flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    transform: `translateX(${walkX}px)`,
-                    transition: 'transform 0.55s ease-in-out',
-                  }}
-                >
-                  {/* 터치 시 떠오르는 하트 */}
-                  {heartBursts.map((id) => (
-                    <span
-                      key={id}
-                      style={{
-                        position: 'absolute',
-                        top: '-4px',
-                        left: '50%',
-                        fontSize: '12px',
-                        pointerEvents: 'none',
-                        zIndex: 12,
-                        animation: 'petFloatHeart 0.9s ease-out forwards',
-                      }}
-                    >
-                      💕
-                    </span>
-                  ))}
+        <div
+          style={{
+            animation: isSleeping ? 'none' : 'petBreathe 2.4s ease-in-out infinite',
+            transformOrigin: 'bottom center',
+          }}
+        >
+          <PetSprite
+            speciesId={pet.speciesId}
+            direction={direction}
+            frame={frame}
+            actionState={actionState}
+            isSleeping={isSleeping}
+            isDirty={pet.cleanliness < 35}
+            lcdMode={false}
+          />
+        </div>
 
-                  {/* 숨쉬기(Squash & Stretch) 컨테이너 */}
-                  <div
-                    style={{
-                      animation: isSleeping ? 'none' : 'petBreathe 2.4s ease-in-out infinite',
-                      transformOrigin: 'bottom center',
-                    }}
-                  >
-                    <PetSprite
-                      speciesId={pet.speciesId}
-                      direction={direction}
-                      frame={frame}
-                      actionState={actionState}
-                      isSleeping={isSleeping}
-                      isDirty={pet.cleanliness < 35}
-                      lcdMode={false}
-                    />
-                  </div>
+        {/* 발밑 접지 그림자 */}
+        <div
+          style={{
+            width: '66px',
+            height: '14px',
+            marginTop: '2px',
+            borderRadius: '999px',
+            background:
+              'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.25) 55%, rgba(15, 23, 42, 0) 78%)',
+            transform:
+              actionState === 'HAPPY' && frame === 0
+                ? 'scaleX(0.72)'
+                : frame === 1
+                ? 'scaleX(0.88)'
+                : 'scaleX(1)',
+            opacity:
+              actionState === 'HAPPY' && frame === 0
+                ? 0.42
+                : frame === 1
+                ? 0.68
+                : 0.9,
+            transition: 'transform 0.18s ease, opacity 0.18s ease',
+            pointerEvents: 'none',
+          }}
+        />
+      </div>
 
-                  {/* 발밑 접지 그림자 */}
-                  <div
-                    style={{
-                      width: '54px',
-                      height: '11px',
-                      marginTop: '-9px',
-                      borderRadius: '50%',
-                      background:
-                        'radial-gradient(ellipse at center, rgba(15,23,42,0.48) 0%, rgba(15,23,42,0) 72%)',
-                      transform:
-                        actionState === 'HAPPY' && frame === 0
-                          ? 'scaleX(0.72)'
-                          : frame === 1
-                          ? 'scaleX(0.88)'
-                          : 'scaleX(1)',
-                      opacity:
-                        actionState === 'HAPPY' && frame === 0
-                          ? 0.16
-                          : frame === 1
-                          ? 0.24
-                          : 0.34,
-                      transition: 'transform 0.18s ease, opacity 0.18s ease',
-                      pointerEvents: 'none',
-                    }}
-                  />
-                </div>
-
-                {/* 똥 표시 */}
-                {pet.poopCount > 0 && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      bottom: '4px',
-                      right: '8px',
-                      fontSize: '13px',
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    {'💩'.repeat(pet.poopCount)}
-                  </span>
-                )}
-              </div>
-            )}
+      {/* 똥 표시: 캐릭터 옆 바닥선 위 */}
+      {pet.poopCount > 0 && (
+        <span
+          style={{
+            position: 'absolute',
+            right: '10px',
+            bottom: '2px',
+            fontSize: '12px',
+            lineHeight: 1,
+            pointerEvents: 'none',
+          }}
+        >
+          {'💩'.repeat(Math.min(pet.poopCount, 2))}
+        </span>
+      )}
+    </div>
+  </div>
+)}
           </TamagotchiShell>
         </div>
       </div>
