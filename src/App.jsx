@@ -793,9 +793,9 @@ export default function App() {
     setLcdScreen('PET');
   };
 
-  // buyAttributeFruit (35🪙 -> 속성 +6, 행복 +8)
+  // buyAttributeFruit (50🪙 -> 속성 +5, 행복 +7)
 const buyAttributeFruit = (biome, label) => {
-  const price = 35;
+  const price = 50;
   if (pet.coins < price) {
     sfx.beep();
     triggerReaction(`${price}🪙가 필요해요!`);
@@ -806,10 +806,10 @@ const buyAttributeFruit = (biome, label) => {
   setPet((p) => ({
     ...p,
     coins: p.coins - price,
-    happiness: Math.min(100, (p.happiness || 0) + 8),
-    careStats: applyStatDelta(p.careStats, { [biome]: 6 }),
+    happiness: Math.min(100, (p.happiness || 0) + 7),
+    careStats: applyStatDelta(p.careStats, { [biome]: 5 }),
   }));
-  triggerReaction(`${label} 열매 섭취! (+6, 행복+8) 🍎`);
+  triggerReaction(`${label} 열매 섭취! (+5, 행복+7) 🍎`);
   setLcdScreen('PET');
 };
 
@@ -1481,9 +1481,9 @@ const buyAttributeFruit = (biome, label) => {
                   <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', width: '100%' }}>
                     {[
                       { id: 'DRINK', label: '⚡드링크', price: 15, desc: '체력+50', action: buyEnergyDrink },
-                      { id: 'SKY', label: '🍑하늘열매', price: 30, desc: '하늘+3', action: () => buyAttributeFruit('sky', '하늘') },
-                      { id: 'LAND', label: '🍏대지열매', price: 30, desc: '대지+3', action: () => buyAttributeFruit('land', '대지') },
-                      { id: 'WATER', label: '🫐바다열매', price: 30, desc: '바다+3', action: () => buyAttributeFruit('water', '바다') },
+                      { id: 'SKY', label: '🍑하늘열매', price: 50, desc: '하늘+5', action: () => buyAttributeFruit('sky', '하늘') },
+                      { id: 'LAND', label: '🍏대지열매', price: 50, desc: '대지+5', action: () => buyAttributeFruit('land', '대지') },
+                      { id: 'WATER', label: '🫐바다열매', price: 50, desc: '바다+5', action: () => buyAttributeFruit('water', '바다') },
                     ].map((it) => {
                       const canAfford = (pet.coins || 0) >= it.price;
                       return (
