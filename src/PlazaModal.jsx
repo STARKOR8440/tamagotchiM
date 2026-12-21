@@ -1,10 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import PetSprite from './PetSprite';
-import { SPECIES } from './evolutionTree';
+import {
+  SPECIES,
+  SECRET_SPECIES,
+  normalizeSpeciesId,
+} from './evolutionTree';
 import { FIREBASE_DB_URL, isFirebaseConfigured } from './firebaseConfig';
 import { sfx } from './sound';
 
-const AVATAR_CANDIDATES = Object.values(SPECIES).filter((s) => s.stage !== 'EGG');
+const ALL_SPECIES = { ...SPECIES, ...(SECRET_SPECIES || {}) };
+
+const AVATAR_CANDIDATES = Object.values(SPECIES).filter(
+  (s) => s.stage !== 'EGG' && !s.isSecretVariant && !s.isSecret
+);
 
 const BATTLE_MODES = [
   { id: 'RPS', icon: '✊', label: '가위바위보', reward: 50 },
@@ -38,10 +46,12 @@ export default function PlazaModal({
   onWinBattleCoin,
   onClose,
 }) {
+  const normalizedAvatarId = useMemo(() => normalizeSpeciesId(avatarId), [avatarId]);
+
   const [tab, setTab] = useState('PLAZA');
   const [editingProfile, setEditingProfile] = useState(false);
   const [tempNick, setTempNick] = useState(nickname);
-  const [tempAvatar, setTempAvatar] = useState(avatarId);
+  const [tempAvatar, setTempAvatar] = useState(normalizedAvatarId);
 
   const [usersMap, setUsersMap] = useState({});
   const [messages, setMessages] = useState([]);
@@ -59,19 +69,33 @@ export default function PlazaModal({
   const normalizedGiftCoins = Math.max(1, Math.min(999999, Math.floor(Number(giftCoinAmount) || 1)));
 
   useEffect(() => {
+    setTempAvatar(normalizedAvatarId);
+  }, [normalizedAvatarId]);
+
+  useEffect(() => {
     const pushPresence = async () => {
       const payload = {
         userId,
         nickname,
-        avatarId,
+        avatarId: normalizedAvatarId,
         lastSeen: Date.now(),
       };
       if (!isFirebaseConfigured()) {
         setUsersMap((prev) => ({
           ...prev,
           [userId]: payload,
-          bot_1: { userId: 'bot_1', nickname: '마메치친구', avatarId: 'ADULT_MAMETCHI', lastSeen: Date.now() },
-          bot_2: { userId: 'bot_2', nickname: '스누피팬', avatarId: 'SECRET_SNOOPY', lastSeen: Date.now() },
+          bot_1: {
+            userId: 'bot_1',
+            nickname: '마메치친구',
+            avatarId: 'ADULT_MAMETCHI',
+            lastSeen: Date.now(),
+          },
+          bot_2: {
+            userId: 'bot_2',
+            nickname: '태엽팬',
+            avatarId: 'SECRET_CLOCKWORK',
+            lastSeen: Date.now(),
+          },
         }));
         return;
       }
@@ -88,7 +112,7 @@ export default function PlazaModal({
     pushPresence();
     const hb = setInterval(pushPresence, 15000);
     return () => clearInterval(hb);
-  }, [userId, nickname, avatarId]);
+  }, [userId, nickname, normalizedAvatarId]);
 
   useEffect(() => {
     if (!isFirebaseConfigured()) {
@@ -120,7 +144,10 @@ export default function PlazaModal({
         const activeUsers = {};
         Object.values(uData).forEach((u) => {
           if (u && now - (u.lastSeen || 0) < 180000) {
-            activeUsers[u.userId] = u;
+            activeUsers[u.userId] = {
+              ...u,
+              avatarId: normalizeSpeciesId(u.avatarId),
+            };
           }
         });
         setUsersMap(activeUsers);
@@ -163,48 +190,48 @@ export default function PlazaModal({
   }, [joinedRoom]);
 
   const postChatMessage = async (text, isSystem = false) => {
-  const cleanText = String(text || '').trim().slice(0, 50);
-  if (!cleanText) return;
+    const cleanText = String(text || '').trim().slice(0, 50);
+    if (!cleanText) return;
 
-  const msgObj = {
-    sender: nickname || '다마친구',
-    senderId: userId,
-    avatarId,
-    text: cleanText,
-    isSystem,
-    ts: Date.now(),
+    const msgObj = {
+      sender: nickname || '다마친구',
+      senderId: userId,
+      avatarId: normalizedAvatarId,
+      text: cleanText,
+      isSystem,
+      ts: Date.now(),
+    };
+
+    if (!isFirebaseConfigured()) {
+      setMessages((prev) => [...prev, { id: `local_${Date.now()}`, ...msgObj }]);
+      return;
+    }
+
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/plaza/messages.json`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(msgObj),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const created = await res.json();
+      const newId = created?.name || `tmp_${Date.now()}`;
+      setMessages((prev) =>
+        prev.some((m) => m.id === newId) ? prev : [...prev.slice(-29), { id: newId, ...msgObj }]
+      );
+    } catch {
+      setMessages((prev) => [
+        ...prev.slice(-29),
+        {
+          id: `err_${Date.now()}`,
+          sender: '안내',
+          text: '메시지 전송에 실패했습니다. DB 규칙/연결을 확인해 주세요.',
+          isSystem: true,
+          ts: Date.now(),
+        },
+      ]);
+    }
   };
-
-  if (!isFirebaseConfigured()) {
-    setMessages((prev) => [...prev, { id: `local_${Date.now()}`, ...msgObj }]);
-    return;
-  }
-
-  try {
-    const res = await fetch(`${FIREBASE_DB_URL}/plaza/messages.json`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(msgObj),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const created = await res.json();
-    const newId = created?.name || `tmp_${Date.now()}`;
-    setMessages((prev) =>
-      prev.some((m) => m.id === newId) ? prev : [...prev.slice(-29), { id: newId, ...msgObj }]
-    );
-  } catch {
-    setMessages((prev) => [
-      ...prev.slice(-29),
-      {
-        id: `err_${Date.now()}`,
-        sender: '안내',
-        text: '메시지 전송에 실패했습니다. DB 규칙/연결을 확인해 주세요.',
-        isSystem: true,
-        ts: Date.now(),
-      },
-    ]);
-  }
-};
 
   const handleChatSubmit = (e) => {
     e.preventDefault();
@@ -216,8 +243,9 @@ export default function PlazaModal({
 
   const handleSaveProfile = () => {
     const cleanNick = tempNick.trim().slice(0, 8) || '다마유저';
+    const cleanAvatar = normalizeSpeciesId(tempAvatar);
     sfx.confirm();
-    onUpdateProfile(cleanNick, tempAvatar);
+    onUpdateProfile(cleanNick, cleanAvatar);
     setEditingProfile(false);
   };
 
@@ -288,11 +316,11 @@ export default function PlazaModal({
       setRoomData({
         mode: selectedMode,
         players: {
-          [userId]: { userId, nickname, avatarId, choice: '' },
+          [userId]: { userId, nickname, avatarId: normalizedAvatarId, choice: '' },
           cpu_guest: {
             userId: 'cpu_guest',
             nickname: '적외선친구',
-            avatarId: 'SECRET_KITTY',
+            avatarId: 'SECRET_WAFFLE_CROWN',
             choice: makeBotChoiceForMode(selectedMode),
           },
         },
@@ -316,7 +344,7 @@ export default function PlazaModal({
         return;
       }
 
-      players[userId] = { userId, nickname, avatarId, choice: '' };
+      players[userId] = { userId, nickname, avatarId: normalizedAvatarId, choice: '' };
       const nextRoomState = { mode: activeMode, players, updatedAt: now };
       setSelectedMode(activeMode);
 
@@ -582,6 +610,7 @@ export default function PlazaModal({
           gap: '12px',
           color: '#0f172a',
           overflow: 'hidden',
+          minWidth: 0,
         }}
       >
         {/* 상단 헤더 */}
@@ -644,16 +673,22 @@ export default function PlazaModal({
                   justifyContent: 'center',
                   flexShrink: 0,
                   overflow: 'hidden',
+                  borderRadius: '10px',
                 }}
               >
-                <PetSprite speciesId={avatarId} lcdMode={false} />
+                <PetSprite
+                  speciesId={normalizedAvatarId}
+                  lcdMode={false}
+                  customSize={38}
+                  style={{ width: '100%', height: '100%', maxWidth: 38, maxHeight: 38, objectFit: 'contain' }}
+                />
               </div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '15px', fontWeight: '900', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {nickname}
                 </div>
                 <div style={{ fontSize: '12px', color: '#0284c7', fontWeight: '700' }}>
-                  {SPECIES[avatarId]?.name || '몽글 베이비'} · 보유 {petCoins}🪙
+                  {ALL_SPECIES[normalizedAvatarId]?.name || '몽글 베이비'} · 보유 {petCoins}🪙
                 </div>
               </div>
             </div>
@@ -662,7 +697,7 @@ export default function PlazaModal({
               onClick={() => {
                 sfx.beep();
                 setTempNick(nickname);
-                setTempAvatar(avatarId);
+                setTempAvatar(normalizedAvatarId);
                 setEditingProfile(!editingProfile);
               }}
               style={{
@@ -733,9 +768,9 @@ export default function PlazaModal({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(7, 1fr)',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))',
                   gap: '6px',
-                  maxHeight: '130px',
+                  maxHeight: '138px',
                   overflowY: 'auto',
                   background: '#ffffff',
                   padding: '8px',
@@ -752,8 +787,8 @@ export default function PlazaModal({
                     }}
                     title={sp.name}
                     style={{
-                      height: '44px',
-                      padding: 0,
+                      height: '46px',
+                      padding: '4px',
                       borderRadius: '10px',
                       border: tempAvatar === sp.id ? '2.5px solid #0284c7' : '1px solid #e2e8f0',
                       background: tempAvatar === sp.id ? '#e0f2fe' : '#f8fafc',
@@ -762,21 +797,15 @@ export default function PlazaModal({
                       justifyContent: 'center',
                       cursor: 'pointer',
                       overflow: 'hidden',
+                      minWidth: 0,
                     }}
                   >
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '2px',
-                        boxSizing: 'border-box',
-                      }}
-                    >
-                      <PetSprite speciesId={sp.id} lcdMode={false} />
-                    </div>
+                    <PetSprite
+                      speciesId={sp.id}
+                      lcdMode={false}
+                      customSize={36}
+                      style={{ width: '100%', height: '100%', maxWidth: 36, maxHeight: 36, objectFit: 'contain' }}
+                    />
                   </button>
                 ))}
               </div>
@@ -837,13 +866,14 @@ export default function PlazaModal({
                 display: 'flex',
                 gap: '10px',
                 overflowX: 'auto',
-                minHeight: '90px',
+                minHeight: '92px',
                 alignItems: 'center',
               }}
             >
               {onlineList.map((u) => {
                 const isMe = u.userId === userId;
                 const isSelected = selectedTarget?.userId === u.userId;
+                const safeUserAvatar = normalizeSpeciesId(u.avatarId);
                 return (
                   <button
                     key={u.userId}
@@ -853,7 +883,8 @@ export default function PlazaModal({
                       setSelectedTarget(isSelected ? null : u);
                     }}
                     style={{
-                      minWidth: '78px',
+                      width: '80px',
+                      minWidth: '80px',
                       background: isSelected ? '#fef08a' : 'rgba(255,255,255,0.88)',
                       border: isMe
                         ? '2px solid #0284c7'
@@ -867,6 +898,7 @@ export default function PlazaModal({
                       alignItems: 'center',
                       cursor: isMe ? 'default' : 'pointer',
                       flexShrink: 0,
+                      overflow: 'hidden',
                     }}
                   >
                     <div
@@ -879,9 +911,14 @@ export default function PlazaModal({
                         overflow: 'hidden',
                       }}
                     >
-                      <PetSprite speciesId={u.avatarId} lcdMode={false} />
+                      <PetSprite
+                        speciesId={safeUserAvatar}
+                        lcdMode={false}
+                        customSize={38}
+                        style={{ width: '100%', height: '100%', maxWidth: 38, maxHeight: 38, objectFit: 'contain' }}
+                      />
                     </div>
-                    <span style={{ fontSize: '11.5px', fontWeight: '800', color: '#0f172a' }}>
+                    <span style={{ fontSize: '11.5px', fontWeight: '800', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
                       {u.nickname}
                     </span>
                     <span style={{ fontSize: '10px', color: isMe ? '#0284c7' : '#16a34a', fontWeight: '700' }}>
@@ -1233,11 +1270,21 @@ export default function PlazaModal({
                     boxSizing: 'border-box',
                   }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '78px' }}>
-                    <div style={{ width: '72px', height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <PetSprite speciesId={avatarId} direction={1} frame={1} actionState="HAPPY" lcdMode={false} />
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '82px' }}>
+                    <div style={{ width: '72px', height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                      <PetSprite
+                        speciesId={normalizedAvatarId}
+                        direction={1}
+                        frame={1}
+                        actionState="HAPPY"
+                        lcdMode={false}
+                        customSize={64}
+                        style={{ width: '100%', height: '100%', maxWidth: 64, maxHeight: 64, objectFit: 'contain' }}
+                      />
                     </div>
-                    <span style={{ fontSize: '12.5px', fontWeight: '900' }}>{nickname}</span>
+                    <span style={{ fontSize: '12.5px', fontWeight: '900', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
+                      {nickname}
+                    </span>
                   </div>
 
                   <div
@@ -1252,11 +1299,21 @@ export default function PlazaModal({
                   </div>
 
                   {oppPlayer ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '78px' }}>
-                      <div style={{ width: '72px', height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <PetSprite speciesId={oppPlayer.avatarId} direction={-1} frame={0} actionState="HAPPY" lcdMode={false} />
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '82px' }}>
+                      <div style={{ width: '72px', height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                        <PetSprite
+                          speciesId={normalizeSpeciesId(oppPlayer.avatarId)}
+                          direction={-1}
+                          frame={0}
+                          actionState="HAPPY"
+                          lcdMode={false}
+                          customSize={64}
+                          style={{ width: '100%', height: '100%', maxWidth: 64, maxHeight: 64, objectFit: 'contain' }}
+                        />
                       </div>
-                      <span style={{ fontSize: '12.5px', fontWeight: '900' }}>{oppPlayer.nickname}</span>
+                      <span style={{ fontSize: '12.5px', fontWeight: '900', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
+                        {oppPlayer.nickname}
+                      </span>
                     </div>
                   ) : (
                     <div style={{ fontSize: '13px', color: '#475569', fontWeight: '700' }}>
