@@ -31,85 +31,79 @@ const ADMIN_SKIN_KEYS = [
   'ADMIN_PASTEL_GOLD_WINTER',
 ];
 const FOOD_MENU = [
-  // 1페이지: 식사류
+  // 1페이지: 식사류 (소화 3분, 포만 92↑ 시 제한)
   {
     id: 'RICE',
     category: 'MEAL',
     name: '🍙 주먹밥',
     price: 0,
-    desc: '포만+20 체력+15 대지+1',
-    hunger: 20,
-    happiness: 0,
-    energy: 15,
+    desc: '포만+18 행복+2 체력+10 대지+1',
+    hunger: 18,
+    happiness: 2,
+    energy: 10,
     clean: 0,
-    biome: 'land',
-    stat: 1,
+    stats: { land: 1 },
   },
   {
     id: 'SUSHI',
     category: 'MEAL',
     name: '🍣 초밥',
-    price: 7,
-    desc: '포만+25 행복+10 체력+20 바다+2',
-    hunger: 25,
-    happiness: 10,
-    energy: 20,
+    price: 8,
+    desc: '포만+24 행복+8 체력+16 바다+2',
+    hunger: 24,
+    happiness: 8,
+    energy: 16,
     clean: 0,
-    biome: 'water',
-    stat: 2,
+    stats: { water: 2 },
   },
   {
     id: 'RAMEN',
     category: 'MEAL',
     name: '🍜 라멘',
-    price: 9,
-    desc: '포만+35 행복+5 체력+25 대지+2',
-    hunger: 35,
-    happiness: 5,
-    energy: 25,
+    price: 11,
+    desc: '포만+32 행복+6 체력+20 대지+2',
+    hunger: 32,
+    happiness: 6,
+    energy: 20,
     clean: 0,
-    biome: 'land',
-    stat: 2,
+    stats: { land: 2 },
   },
-  // 2페이지: 간식류
+  // 2페이지: 간식류 (일 6회 제한)
   {
     id: 'CAKE',
     category: 'SNACK',
     name: '🍰 케이크',
-    price: 3,
-    desc: '행복+20 포만+10 체력+5 하늘+1',
-    hunger: 10,
-    happiness: 20,
-    energy: 5,
+    price: 5,
+    desc: '행복+18 포만+8 체력+4 하늘+2',
+    hunger: 8,
+    happiness: 18,
+    energy: 4,
     clean: 0,
-    biome: 'sky',
-    stat: 1,
+    stats: { sky: 2 },
   },
   {
     id: 'MILK',
     category: 'SNACK',
     name: '🥛 우유',
-    price: 5,
-    desc: '포만+15 체력+15 청결+10 바다+1',
-    hunger: 15,
+    price: 6,
+    desc: '포만+12 행복+8 체력+12 청결+8 바다+1',
+    hunger: 12,
     happiness: 8,
-    energy: 15,
-    clean: 10,
-    biome: 'water',
-    stat: 1,
+    energy: 12,
+    clean: 8,
+    stats: { water: 1 },
   },
   {
     id: 'PARFAIT',
     category: 'SNACK',
     name: '🍨 파르페',
-    price: 7,
-    desc: '행복+25 포만+12 체력+10 하늘+2',
-    hunger: 12,
-    happiness: 25,
-    energy: 10,
+    price: 9,
+    desc: '행복+24 포만+10 체력+8 하늘+2 대지+1',
+    hunger: 10,
+    happiness: 24,
+    energy: 8,
     clean: 0,
-    biome: 'sky',
-    stat: 2,
+    stats: { sky: 2, land: 1 },
   },
 ];
 
@@ -160,7 +154,13 @@ const INITIAL_STATE = {
   careStats: { sky: 1, land: 1, water: 1 },
   unlockedSpecies: ['EGG'],
   secretHistory: [],
+  touchCountToday: 0,
+  touchDate: getStandardDateStr(),
 };
+
+const TOUCH_DAILY_LIMIT = 20;
+const TOUCH_COOLDOWN_MS = 10000;
+const REINCARNATION_ORB_PRICE = 750;
 
 // 화면 크기에 맞춰 본체 확대 비율 자동 계산 (최대 1.62배까지 확대)
 const calcOptimalScale = () => {
@@ -297,6 +297,7 @@ export default function App() {
   const devTapRef = useRef({ count: 0, lastTime: 0 });
   const lastMsgKeyRef = useRef(null);
   const highlightTimerRef = useRef(null);
+  const lastTouchAtRef = useRef(0);
 
   useEffect(() => {
     const handleResize = () => setShellScale(calcOptimalScale());
@@ -593,7 +594,26 @@ export default function App() {
     setTimeout(() => setActionState('IDLE'), 1800);
   };
 
+  const applyStatDelta = (prevStats = {}, deltaMap = {}) => {
+    const next = {
+      sky: prevStats.sky || 1,
+      land: prevStats.land || 1,
+      water: prevStats.water || 1,
+    };
+    Object.entries(deltaMap).forEach(([k, v]) => {
+      next[k] = (next[k] || 1) + (v || 0);
+    });
+    return next;
+  };
+
   const handlePetTouch = () => {
+    const now = Date.now();
+    const today = getStandardDateStr(now);
+    const currentTouches = pet.touchDate === today ? pet.touchCountToday || 0 : 0;
+    const canGainHappy =
+      now - lastTouchAtRef.current >= TOUCH_COOLDOWN_MS && currentTouches < TOUCH_DAILY_LIMIT;
+
+    lastTouchAtRef.current = now;
     sfx.beep();
     triggerAction('HAPPY');
 
@@ -603,9 +623,17 @@ export default function App() {
       setHeartBursts((prev) => prev.filter((item) => item !== id));
     }, 900);
 
+    if (!canGainHappy) {
+      if (currentTouches >= TOUCH_DAILY_LIMIT) {
+        triggerReaction('오늘 쓰다듬기 보너스 완료 💕');
+      }
+      return;
+    }
     setPet((p) => ({
       ...p,
       happiness: Math.min(100, (p.happiness || 0) + 1),
+      touchCountToday: (p.touchDate === today ? p.touchCountToday || 0 : 0) + 1,
+      touchDate: today,
     }));
   };
 
@@ -660,9 +688,9 @@ export default function App() {
     }
 
     if (foodItem.category === 'MEAL') {
-      if (pet.hunger >= 95) {
+      if (pet.hunger >= 92) {
         sfx.beep();
-        triggerReaction('배가 꽉 찼어! (포만 95↑) 🙅');
+        triggerReaction('배가 꽉 찼어! (포만 92↑) 🙅');
         setLcdScreen('PET');
         return;
       }
@@ -687,10 +715,7 @@ export default function App() {
         happiness: Math.min(100, p.happiness + foodItem.happiness),
         energy: Math.min(100, (p.energy ?? 100) + foodItem.energy),
         digestUntil: nextDigestUntil,
-        careStats: {
-          ...p.careStats,
-          [foodItem.biome]: (p.careStats?.[foodItem.biome] || 1) + foodItem.stat,
-        },
+        careStats: applyStatDelta(p.careStats, foodItem.stats),
       }));
       triggerReaction(`${foodItem.name} 냠! ${cost > 0 ? `(-${cost}🪙)` : '(무료)'}`);
     } else {
@@ -711,10 +736,7 @@ export default function App() {
         cleanliness: Math.min(100, p.cleanliness + foodItem.clean),
         snacksToday: currentSnacks + 1,
         snackDate: today,
-        careStats: {
-          ...p.careStats,
-          [foodItem.biome]: (p.careStats?.[foodItem.biome] || 1) + foodItem.stat,
-        },
+        careStats: applyStatDelta(p.careStats, foodItem.stats),
       }));
       triggerReaction(`${foodItem.name} 냠! -${cost}🪙 (${currentSnacks + 1}/6)`);
     }
@@ -748,16 +770,16 @@ export default function App() {
     triggerReaction(`${skinInfo.name} 해금 완료! 🎉`);
   };
 
-  const buyEnergyDrink = () => {
-    const price = 15;
-    if ((pet.energy ?? 100) >= 100) {
+ const buyEnergyDrink = () => {
+    const price = 20;
+    if ((pet.energy ?? 100) >= 95) {
       sfx.beep();
-      triggerReaction('이미 체력이 가득 찼어요! ⚡');
+      triggerReaction('체력이 충분해요! (95↑) ⚡');
       return;
     }
     if (pet.coins < price) {
       sfx.beep();
-      triggerReaction('15🪙가 필요해요!');
+      triggerReaction(`${price}🪙가 필요해요!`);
       return;
     }
     sfx.win();
@@ -765,17 +787,17 @@ export default function App() {
     setPet((p) => ({
       ...p,
       coins: p.coins - price,
-      energy: Math.min(100, (p.energy ?? 100) + 50),
+      energy: Math.min(100, (p.energy ?? 100) + 40),
     }));
-    triggerReaction('파워 충전! 체력 +50 ⚡');
+    triggerReaction('파워 충전! 체력 +40 ⚡');
     setLcdScreen('PET');
   };
 
   const buyAttributeFruit = (biome, label) => {
-    const price = 30;
+    const price = 35;
     if (pet.coins < price) {
       sfx.beep();
-      triggerReaction('30🪙가 필요해요!');
+      triggerReaction(`${price}🪙가 필요해요!`);
       return;
     }
     sfx.eat();
@@ -783,17 +805,14 @@ export default function App() {
     setPet((p) => ({
       ...p,
       coins: p.coins - price,
-      careStats: {
-        ...p.careStats,
-        [biome]: (p.careStats?.[biome] || 1) + 3,
-      },
+      careStats: applyStatDelta(p.careStats, { [biome]: 4 }),
     }));
-    triggerReaction(`${label} 열매 섭취! (+3) 🍎`);
+    triggerReaction(`${label} 열매 섭취! (+4) 🍎`);
     setLcdScreen('PET');
   };
 
   const buyReincarnationOrb = () => {
-    const price = 1000;
+    const price = REINCARNATION_ORB_PRICE;
     const currentSpec = SPECIES[pet.speciesId] || SPECIES.EGG;
     if (currentSpec.stage !== 'ADULT') {
       sfx.beep();
@@ -802,7 +821,7 @@ export default function App() {
     }
     if (pet.coins < price) {
       sfx.beep();
-      triggerReaction('1000🪙가 필요해요!');
+      triggerReaction(`${price}🪙가 필요해요!`);
       return;
     }
 
