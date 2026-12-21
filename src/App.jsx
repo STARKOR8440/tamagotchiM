@@ -25,11 +25,14 @@ const IR_BATTLE_STORAGE_KEY = 'tamagotchi_ir_battle_v1';
 const MENU_IDS = ['FEED', 'PLAY', 'CLEAN', 'SHOP', 'STATUS', 'DEX'];
 const DEV_PASSCODE = '0330';
 
-const ADMIN_SKIN_KEYS = [
-  'ADMIN_MIFFY_TANGERINE',
-  'ADMIN_CLASSIC_SANTA',
-  'ADMIN_PASTEL_GOLD_WINTER',
-];
+const DEFAULT_SKIN_KEY = 'CLASSIC_SANTA';
+const STANDARD_SKIN_PRICE = 100;
+const ENERGY_DRINK_PRICE = 20;
+const ATTRIBUTE_FRUIT_PRICE = 50;
+const REINCARNATION_ORB_PRICE = 750;
+const TOUCH_DAILY_LIMIT = 20;
+const TOUCH_COOLDOWN_MS = 10000;
+
 const FOOD_MENU = [
   // 식사류: 포만·체력 중심 + 속성 소량
   {
@@ -129,11 +132,6 @@ const hasPassedStandard24h = (adultEnteredAt, adultSeconds = 0, now = Date.now()
 
 const createUserId = () => 'u_' + Math.random().toString(36).slice(2, 10);
 
-const DEFAULT_SKIN_KEY = 'CLASSIC_SANTA';
-const STANDARD_SKIN_PRICE = 100;
-const TOUCH_DAILY_LIMIT = 20;
-const TOUCH_COOLDOWN_MS = 10000;
-const REINCARNATION_ORB_PRICE = 750;
 const INITIAL_STATE = {
   userId: createUserId(),
   nickname: '뉴페이스',
@@ -154,8 +152,8 @@ const INITIAL_STATE = {
   snacksToday: 0,
   snackDate: getStandardDateStr(),
   speciesId: 'EGG',
-  skin: 'DEFAULT_SKIN_KEY,',
-  unlockedSkins: ['DEFAULT_SKIN_KEY'],
+  skin: DEFAULT_SKIN_KEY,
+  unlockedSkins: [DEFAULT_SKIN_KEY],
   careStats: { sky: 1, land: 1, water: 1 },
   unlockedSpecies: ['EGG'],
   secretHistory: [],
@@ -187,68 +185,90 @@ export default function App() {
         ...INITIAL_STATE,
         userId: createUserId(),
         snackDate: today,
+        touchDate: today,
       };
     }
 
-    const parsed = JSON.parse(saved);
-    const normalizedSavedId = normalizeSpeciesId(parsed.speciesId);
-    const normalizedUnlocked = migrateUnlockedList(parsed.unlockedSpecies || ['EGG']);
-    const normalizedSecretHistory = migrateUnlockedList(parsed.secretHistory || []);
-    const elapsed = Math.max(0, Math.floor((now - (parsed.lastUpdated || now)) / 1000));
-    const decay = Math.floor(elapsed / 90);
-    const energyGain = Math.floor(elapsed / 15);
-    const savedSpec = SPECIES[normalizedSavedId] || SPECIES.EGG;
-    const isAdult = savedSpec.stage === 'ADULT';
-    const nextClean = Math.max(0, (parsed.cleanliness ?? 90) - decay);
+    try {
+      const parsed = JSON.parse(saved);
+      const normalizedSavedId = normalizeSpeciesId(parsed.speciesId);
+      const normalizedUnlocked = migrateUnlockedList(parsed.unlockedSpecies || ['EGG']);
+      const normalizedSecretHistory = migrateUnlockedList(parsed.secretHistory || []);
+      const elapsed = Math.max(0, Math.floor((now - (parsed.lastUpdated || now)) / 1000));
+      const decay = Math.floor(elapsed / 90);
+      const energyGain = Math.floor(elapsed / 15);
+      const savedSpec = SPECIES[normalizedSavedId] || SPECIES.EGG;
+      const isAdult = savedSpec.stage === 'ADULT';
+      const nextClean = Math.max(0, (parsed.cleanliness ?? 90) - decay);
 
-    // 구버전 세이브에 stageAgeSeconds가 없으면 누적 ageSeconds가 임계값을 넘겨 즉시 스킵되는 것을 방지
-    const baseStageAge =
-      typeof parsed.stageAgeSeconds === 'number'
-        ? parsed.stageAgeSeconds
-        : savedSpec.stage === 'EGG'
-        ? Math.min(parsed.ageSeconds || 0, 299)
-        : savedSpec.stage === 'BABY'
-        ? Math.min(parsed.ageSeconds || 0, 3599)
-        : savedSpec.stage === 'KID'
-        ? Math.min(parsed.ageSeconds || 0, 21599)
-        : savedSpec.stage === 'TEEN'
-        ? Math.min(parsed.ageSeconds || 0, 86399)
-        : 0;
+      const savedUnlockedSkins = Array.isArray(parsed.unlockedSkins)
+        ? parsed.unlockedSkins.filter((k) => Boolean(SHELL_SKINS[k]))
+        : [DEFAULT_SKIN_KEY];
+      const nextUnlockedSkins = savedUnlockedSkins.includes(DEFAULT_SKIN_KEY)
+        ? savedUnlockedSkins
+        : [DEFAULT_SKIN_KEY, ...savedUnlockedSkins];
+      const savedSkin = SHELL_SKINS[parsed.skin] ? parsed.skin : DEFAULT_SKIN_KEY;
 
-    return {
-      ...INITIAL_STATE,
-      ...parsed,
-      userId: parsed.userId || createUserId(),
-      nickname: parsed.nickname || '다마친구',
-      speciesId: normalizedSavedId,
-      plazaAvatarId:
-        normalizeSpeciesId(parsed.plazaAvatarId) ||
-        (normalizedSavedId !== 'EGG' ? normalizedSavedId : 'BABY_MARU'),
-      unlockedSpecies: normalizedUnlocked,
-      secretHistory: normalizedSecretHistory,
-      hunger: Math.max(0, (parsed.hunger ?? 75) - decay),
-      happiness: Math.max(0, (parsed.happiness ?? 75) - decay),
-      cleanliness: nextClean,
-      energy: Math.min(100, (parsed.energy ?? 100) + energyGain),
-      poopCount:
-        savedSpec.stage === 'EGG'
-          ? 0
-          : Math.min(
-              3,
-              (parsed.poopCount || 0) +
-                (nextClean < 60
-                  ? Math.min(3, Math.floor(elapsed / 1800) + (elapsed >= 900 ? 1 : 0))
-                  : Math.floor(elapsed / 3600))
-            ),
-      ageSeconds: (parsed.ageSeconds || 0) + elapsed,
-      stageAgeSeconds: isAdult ? 0 : baseStageAge + elapsed,
-      adultSeconds: isAdult ? (parsed.adultSeconds || 0) + elapsed : 0,
-      adultEnteredAt: isAdult
-        ? parsed.adultEnteredAt || now - ((parsed.adultSeconds || 0) + elapsed) * 1000
-        : null,
-      snacksToday: parsed.snackDate === today ? parsed.snacksToday || 0 : 0,
-      snackDate: today,
-    };
+      // 구버전 세이브에 stageAgeSeconds가 없으면 누적 ageSeconds가 임계값을 넘겨 즉시 스킵되는 것을 방지
+      const baseStageAge =
+        typeof parsed.stageAgeSeconds === 'number'
+          ? parsed.stageAgeSeconds
+          : savedSpec.stage === 'EGG'
+          ? Math.min(parsed.ageSeconds || 0, 299)
+          : savedSpec.stage === 'BABY'
+          ? Math.min(parsed.ageSeconds || 0, 3599)
+          : savedSpec.stage === 'KID'
+          ? Math.min(parsed.ageSeconds || 0, 21599)
+          : savedSpec.stage === 'TEEN'
+          ? Math.min(parsed.ageSeconds || 0, 86399)
+          : 0;
+
+      return {
+        ...INITIAL_STATE,
+        ...parsed,
+        userId: parsed.userId || createUserId(),
+        nickname: parsed.nickname || '다마친구',
+        speciesId: normalizedSavedId,
+        plazaAvatarId:
+          normalizeSpeciesId(parsed.plazaAvatarId) ||
+          (normalizedSavedId !== 'EGG' ? normalizedSavedId : 'BABY_MARU'),
+        unlockedSpecies: normalizedUnlocked,
+        secretHistory: normalizedSecretHistory,
+        skin: savedSkin,
+        unlockedSkins: nextUnlockedSkins,
+        hunger: Math.max(0, (parsed.hunger ?? 75) - decay),
+        happiness: Math.max(0, (parsed.happiness ?? 75) - decay),
+        cleanliness: nextClean,
+        energy: Math.min(100, (parsed.energy ?? 100) + energyGain),
+        poopCount:
+          savedSpec.stage === 'EGG'
+            ? 0
+            : Math.min(
+                3,
+                (parsed.poopCount || 0) +
+                  (nextClean < 60
+                    ? Math.min(3, Math.floor(elapsed / 1800) + (elapsed >= 900 ? 1 : 0))
+                    : Math.floor(elapsed / 3600))
+              ),
+        ageSeconds: (parsed.ageSeconds || 0) + elapsed,
+        stageAgeSeconds: isAdult ? 0 : baseStageAge + elapsed,
+        adultSeconds: isAdult ? (parsed.adultSeconds || 0) + elapsed : 0,
+        adultEnteredAt: isAdult
+          ? parsed.adultEnteredAt || now - ((parsed.adultSeconds || 0) + elapsed) * 1000
+          : null,
+        snacksToday: parsed.snackDate === today ? parsed.snacksToday || 0 : 0,
+        snackDate: today,
+        touchCountToday: parsed.touchDate === today ? parsed.touchCountToday || 0 : 0,
+        touchDate: today,
+      };
+    } catch {
+      return {
+        ...INITIAL_STATE,
+        userId: createUserId(),
+        snackDate: today,
+        touchDate: today,
+      };
+    }
   });
 
   const [lcdScreen, setLcdScreen] = useState('PET');
@@ -265,14 +285,8 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [nowTs, setNowTs] = useState(() => Date.now());
   const [shellScale, setShellScale] = useState(calcOptimalScale);
-  const savedUnlockedSkins = Array.isArray(parsed.unlockedSkins)
-    ? parsed.unlockedSkins
-    : [DEFAULT_SKIN_KEY];
-  const nextUnlockedSkins = savedUnlockedSkins.includes(DEFAULT_SKIN_KEY)
-    ? savedUnlockedSkins
-    : [DEFAULT_SKIN_KEY, ...savedUnlockedSkins];
-  
-    // 표준시 기준 일일 IR 대전 보상 카운트
+
+  // 표준시 기준 일일 IR 대전 보상 카운트
   const [irBattleMeta, setIrBattleMeta] = useState(() => {
     const today = getStandardDateStr();
     const saved = localStorage.getItem(IR_BATTLE_STORAGE_KEY);
@@ -426,18 +440,6 @@ export default function App() {
       }
     }
   };
-    const activateAdminSkin = (skinKey) => {
-        if (!devUnlocked) return;
-        const skinInfo = SHELL_SKINS[skinKey];
-        if (!skinInfo) return;
-        sfx.confirm();
-        setPet((p) => ({
-          ...p,
-          skin: skinKey,
-          unlockedSkins: Array.from(new Set([...(p.unlockedSkins || ['SODA_BLUE']), skinKey])),
-        }));
-        triggerReaction(`관리자 스킨: ${skinInfo.name} 🎨`);
-      };
 
   const applyEvolvedState = (prev, nextSpeciesId) => {
     const evolvedSpec = SPECIES[nextSpeciesId] || SPECIES.ADULT_MAMETCHI;
@@ -452,9 +454,9 @@ export default function App() {
     }
 
     let nextSkin = prev.skin;
-    let nextUnlockedSkins = prev.unlockedSkins || ['SODA_BLUE'];
+    let nextUnlockedSkins = prev.unlockedSkins || [DEFAULT_SKIN_KEY];
 
-    if (evolvedSpec.bonusSkin) {
+    if (evolvedSpec.bonusSkin && SHELL_SKINS[evolvedSpec.bonusSkin]) {
       nextSkin = evolvedSpec.bonusSkin;
       if (!nextUnlockedSkins.includes(evolvedSpec.bonusSkin)) {
         nextUnlockedSkins = [...nextUnlockedSkins, evolvedSpec.bonusSkin];
@@ -491,6 +493,7 @@ export default function App() {
           ? prev.adultEnteredAt || tickNow - nextAdultSec * 1000
           : null;
         const nextSnacksToday = prev.snackDate === currentDay ? prev.snacksToday || 0 : 0;
+        const nextTouchesToday = prev.touchDate === currentDay ? prev.touchCountToday || 0 : 0;
 
         let evolvedPatch = {
           speciesId: prev.speciesId,
@@ -498,7 +501,7 @@ export default function App() {
           unlockedSpecies: prev.unlockedSpecies || ['EGG'],
           secretHistory: prev.secretHistory || [],
           skin: prev.skin,
-          unlockedSkins: prev.unlockedSkins || ['SODA_BLUE'],
+          unlockedSkins: prev.unlockedSkins || [DEFAULT_SKIN_KEY],
           stageAgeSeconds: nextStageAge,
           adultEnteredAt: nextAdultEnteredAt,
         };
@@ -548,6 +551,8 @@ export default function App() {
             adultSeconds: nextAdultSec,
             snacksToday: nextSnacksToday,
             snackDate: currentDay,
+            touchCountToday: nextTouchesToday,
+            touchDate: currentDay,
             energy: nextEnergy,
             hunger: Math.max(0, prev.hunger - 1),
             happiness: Math.max(0, prev.happiness - 1),
@@ -563,6 +568,8 @@ export default function App() {
           adultSeconds: nextAdultSec,
           snacksToday: nextSnacksToday,
           snackDate: currentDay,
+          touchCountToday: nextTouchesToday,
+          touchDate: currentDay,
           energy: nextEnergy,
         };
       });
@@ -578,7 +585,6 @@ export default function App() {
       if (Math.random() < 0.28) {
         setDirection((d) => {
           const nextDir = -d;
-          // 화면 밖으로 나가지 않는 범위(-18px ~ +18px)에서 조금씩 이동
           setWalkX((x) => {
             const step = nextDir * 6;
             return Math.max(-18, Math.min(18, x + step));
@@ -636,6 +642,7 @@ export default function App() {
       }
       return;
     }
+
     setPet((p) => ({
       ...p,
       happiness: Math.min(100, (p.happiness || 0) + 1),
@@ -660,6 +667,7 @@ export default function App() {
         userId: prev.userId,
         nickname: prev.nickname,
         snackDate: today,
+        touchDate: today,
       }));
     } else {
       setPet((prev) => ({
@@ -668,9 +676,10 @@ export default function App() {
         nickname: prev.nickname,
         plazaAvatarId: prev.plazaAvatarId,
         snackDate: today,
+        touchDate: today,
         coins: prev.coins + 50,
-        skin: prev.skin,
-        unlockedSkins: prev.unlockedSkins,
+        skin: prev.skin || DEFAULT_SKIN_KEY,
+        unlockedSkins: Array.from(new Set([DEFAULT_SKIN_KEY, ...(prev.unlockedSkins || [])])),
         unlockedSpecies: prev.unlockedSpecies,
         secretHistory: prev.secretHistory || [],
       }));
@@ -751,94 +760,89 @@ export default function App() {
   };
 
   const buyOrEquipSkin = (skinKey) => {
-  const skinInfo = SHELL_SKINS[skinKey];
-  if (!skinInfo) return;
+    const skinInfo = SHELL_SKINS[skinKey];
+    if (!skinInfo) return;
 
-  const isDefault = skinKey === DEFAULT_SKIN_KEY;
-  const isUnlocked = isDefault || pet.unlockedSkins?.includes(skinKey);
+    const isDefault = skinKey === DEFAULT_SKIN_KEY;
+    const isUnlocked = isDefault || pet.unlockedSkins?.includes(skinKey);
 
-  if (isUnlocked) {
-    sfx.confirm();
+    if (isUnlocked) {
+      sfx.confirm();
+      setPet((p) => ({
+        ...p,
+        skin: skinKey,
+        unlockedSkins: Array.from(new Set([DEFAULT_SKIN_KEY, ...(p.unlockedSkins || [])])),
+      }));
+      triggerReaction(`${skinInfo.name} 장착! 🎨`);
+      return;
+    }
+
+    if ((pet.coins || 0) < STANDARD_SKIN_PRICE) {
+      sfx.beep();
+      triggerReaction(`코인 부족! (${STANDARD_SKIN_PRICE}🪙 필요)`);
+      return;
+    }
+
+    sfx.win();
     setPet((p) => ({
       ...p,
+      coins: (p.coins || 0) - STANDARD_SKIN_PRICE,
       skin: skinKey,
-      unlockedSkins: Array.from(new Set([DEFAULT_SKIN_KEY, ...(p.unlockedSkins || [])])),
+      unlockedSkins: Array.from(new Set([DEFAULT_SKIN_KEY, ...(p.unlockedSkins || []), skinKey])),
     }));
-    triggerReaction(`${skinInfo.name} 장착! 🎨`);
-    return;
-  }
+    triggerReaction(`${skinInfo.name} 해금 완료! 🎉`);
+  };
 
-  const price = STANDARD_SKIN_PRICE;
-  if ((pet.coins || 0) < price) {
-    sfx.beep();
-    triggerReaction(`코인 부족! (${price}🪙 필요)`);
-    return;
-  }
-
-  sfx.win();
-  setPet((p) => ({
-    ...p,
-    coins: (p.coins || 0) - price,
-    skin: skinKey,
-    unlockedSkins: Array.from(new Set([DEFAULT_SKIN_KEY, ...(p.unlockedSkins || []), skinKey])),
-  }));
-  triggerReaction(`${skinInfo.name} 해금 완료! 🎉`);
-};
-
- const buyEnergyDrink = () => {
-    const price = 20;
+  const buyEnergyDrink = () => {
     if ((pet.energy ?? 100) >= 95) {
       sfx.beep();
       triggerReaction('체력이 충분해요! (95↑) ⚡');
       return;
     }
-    if (pet.coins < price) {
+    if ((pet.coins || 0) < ENERGY_DRINK_PRICE) {
       sfx.beep();
-      triggerReaction(`${price}🪙가 필요해요!`);
+      triggerReaction(`${ENERGY_DRINK_PRICE}🪙가 필요해요!`);
       return;
     }
     sfx.win();
     triggerAction('HAPPY');
     setPet((p) => ({
       ...p,
-      coins: p.coins - price,
+      coins: (p.coins || 0) - ENERGY_DRINK_PRICE,
       energy: Math.min(100, (p.energy ?? 100) + 40),
     }));
     triggerReaction('파워 충전! 체력 +40 ⚡');
     setLcdScreen('PET');
   };
 
-  // buyAttributeFruit (50🪙 -> 속성 +5, 행복 +7)
-const buyAttributeFruit = (biome, label) => {
-  const price = 50;
-  if (pet.coins < price) {
-    sfx.beep();
-    triggerReaction(`${price}🪙가 필요해요!`);
-    return;
-  }
-  sfx.eat();
-  triggerAction('HAPPY');
-  setPet((p) => ({
-    ...p,
-    coins: p.coins - price,
-    happiness: Math.min(100, (p.happiness || 0) + 7),
-    careStats: applyStatDelta(p.careStats, { [biome]: 5 }),
-  }));
-  triggerReaction(`${label} 열매 섭취! (+5, 행복+7) 🍎`);
-  setLcdScreen('PET');
-};
+  const buyAttributeFruit = (biome, label) => {
+    if ((pet.coins || 0) < ATTRIBUTE_FRUIT_PRICE) {
+      sfx.beep();
+      triggerReaction(`${ATTRIBUTE_FRUIT_PRICE}🪙가 필요해요!`);
+      return;
+    }
+    sfx.eat();
+    triggerAction('HAPPY');
+    setPet((p) => ({
+      ...p,
+      coins: (p.coins || 0) - ATTRIBUTE_FRUIT_PRICE,
+      happiness: Math.min(100, (p.happiness || 0) + 7),
+      careStats: applyStatDelta(p.careStats, { [biome]: 5 }),
+    }));
+    triggerReaction(`${label} 열매 섭취! (+5, 행복+7) 🍎`);
+    setLcdScreen('PET');
+  };
 
   const buyReincarnationOrb = () => {
-    const price = REINCARNATION_ORB_PRICE;
     const currentSpec = SPECIES[pet.speciesId] || SPECIES.EGG;
     if (currentSpec.stage !== 'ADULT') {
       sfx.beep();
       triggerReaction('최종 성체만 사용할 수 있어요! 🔮');
       return;
     }
-    if (pet.coins < price) {
+    if ((pet.coins || 0) < REINCARNATION_ORB_PRICE) {
       sfx.beep();
-      triggerReaction(`${price}🪙가 필요해요!`);
+      triggerReaction(`${REINCARNATION_ORB_PRICE}🪙가 필요해요!`);
       return;
     }
 
@@ -855,7 +859,7 @@ const buyAttributeFruit = (biome, label) => {
     setPet((p) => ({
       ...p,
       ...applied,
-      coins: p.coins - price,
+      coins: (p.coins || 0) - REINCARNATION_ORB_PRICE,
     }));
     setLcdScreen('PET');
     triggerReaction(
@@ -882,7 +886,7 @@ const buyAttributeFruit = (biome, label) => {
 
     const currentSpec = SPECIES[pet.speciesId] || SPECIES.EGG;
     if (currentSpec.stage === 'EGG') {
-      const remainSec = Math.max(0, 300 - pet.ageSeconds);
+      const remainSec = Math.max(0, 300 - (pet.stageAgeSeconds ?? pet.ageSeconds ?? 0));
       triggerReaction(`부화까지 ${Math.ceil(remainSec / 60)}분 남음 🥚`);
       return;
     }
@@ -904,12 +908,12 @@ const buyAttributeFruit = (biome, label) => {
         setLcdScreen('PET');
         return;
       }
-      const earnedCoins = pet.poopCount * 10;
+      const earnedCoins = pet.poopCount * 8;
       setPet((p) => ({
         ...p,
         cleanliness: 100,
         poopCount: 0,
-        coins: p.coins + earnedCoins,
+        coins: (p.coins || 0) + earnedCoins,
         careStats: {
           ...p.careStats,
           water: (p.careStats?.water || 1) + (p.poopCount > 0 ? 1 : 0),
@@ -962,14 +966,11 @@ const buyAttributeFruit = (biome, label) => {
     hasPassedStandard24h(pet.adultEnteredAt, pet.adultSeconds, nowTs);
   const irWinsToday = irBattleMeta.date === standardToday ? irBattleMeta.wins : 0;
 
-  const SANTA_SKIN_KEYS = new Set(['CLASSIC_SANTA', 'ADMIN_CLASSIC_SANTA']);
-  const STANDARD_SKIN_PRICE = 100;
-
   const availableShopSkins = Object.keys(SHELL_SKINS).filter((k) => {
-  const info = SHELL_SKINS[k];
-  return info && !info.adminOnly;
-});
-  const totalSkinPages = Math.ceil(availableShopSkins.length / 4);
+    const info = SHELL_SKINS[k];
+    return info && !info.adminOnly;
+  });
+  const totalSkinPages = Math.max(1, Math.ceil(availableShopSkins.length / 4));
   const safeSkinPage = skinPage >= totalSkinPages ? 0 : skinPage;
   const pagedSkins = availableShopSkins.slice(safeSkinPage * 4, safeSkinPage * 4 + 4);
 
@@ -1002,25 +1003,26 @@ const buyAttributeFruit = (biome, label) => {
         overflow: 'hidden',
       }}
     >
-      {/* 네온 LED 전광판 애니메이션 */}
+      {/* 네온 LED 전광판 및 LCD 애니메이션 */}
       <style>{`
         @keyframes neonMarqueeLeftToRight {
           0% { transform: translateX(-100%); }
           100% { transform: translateX(100%); }
         }
-          @keyframes petBreathe {
+        @keyframes petBreathe {
           0%, 100% { transform: scale(1, 1); }
           50% { transform: scale(1.04, 0.96); }
         }
-          @keyframes petFloatHeart {
-            0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
-            100% { transform: translate(-50%, -34px) scale(1.25); opacity: 0; }
+        @keyframes petFloatHeart {
+          0% { transform: translate(-50%, 0) scale(0.75); opacity: 1; }
+          65% { transform: translate(-50%, -12px) scale(1.18); opacity: 1; }
+          100% { transform: translate(-50%, -20px) scale(0.95); opacity: 0; }
+        }
+        @keyframes neonFlashPulse {
+          0%, 100% {
+            border-color: #facc15;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.9), inset 0 0 10px rgba(250, 204, 21, 0.45);
           }
-          @keyframes neonFlashPulse {
-            0%, 100% {
-              border-color: #facc15;
-              box-shadow: 0 0 14px rgba(250, 204, 21, 0.9), inset 0 0 10px rgba(250, 204, 21, 0.45);
-            }
           50% {
             border-color: #f43f5e;
             box-shadow: 0 0 18px rgba(244, 63, 94, 0.95), inset 0 0 12px rgba(244, 63, 94, 0.55);
@@ -1438,14 +1440,13 @@ const buyAttributeFruit = (biome, label) => {
                   <div style={{ flex: 1, width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '2px' }}>
                     <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', width: '100%' }}>
                       {pagedSkins.map((key) => {
-                    const info = SHELL_SKINS[key];
-                    const isDefault = key === DEFAULT_SKIN_KEY;
-                    const unlocked = isDefault || pet.unlockedSkins?.includes(key);
-                    const equipped = pet.skin === key;
-                    const price = isDefault ? 0 : STANDARD_SKIN_PRICE;
-                    const canAfford = unlocked || (pet.coins || 0) >= price;
-                    // ... 기존 버튼 렌더링 동일, 가격 표시만 `${price}🪙`
-                  })}
+                        const info = SHELL_SKINS[key];
+                        const isDefault = key === DEFAULT_SKIN_KEY;
+                        const unlocked = isDefault || pet.unlockedSkins?.includes(key);
+                        const equipped = pet.skin === key;
+                        const price = isDefault ? 0 : STANDARD_SKIN_PRICE;
+                        const canAfford = unlocked || (pet.coins || 0) >= price;
+
                         return (
                           <button
                             key={key}
@@ -1473,11 +1474,12 @@ const buyAttributeFruit = (biome, label) => {
                           >
                             <span>{info.name.slice(0, 5)}</span>
                             <span style={{ fontSize: '7px', color: equipped ? '#bae6fd' : !canAfford ? '#991b1b' : '#334155' }}>
-                              {unlocked ? (equipped ? '✓ 장착중' : '착용하기') : `${info.price}🪙`}
+                              {unlocked ? (equipped ? '✓ 장착중' : '착용하기') : `${price}🪙`}
                             </span>
                           </button>
                         );
-                                          </div>
+                      })}
+                    </div>
                     <button
                       onClick={() => { sfx.beep(); setSkinPage((p) => (p + 1) % totalSkinPages); }}
                       style={{
@@ -1499,10 +1501,10 @@ const buyAttributeFruit = (biome, label) => {
                 ) : (
                   <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', width: '100%' }}>
                     {[
-                      { id: 'DRINK', label: '⚡드링크', price: 15, desc: '체력+50', action: buyEnergyDrink },
-                      { id: 'SKY', label: '🍑하늘열매', price: 50, desc: '하늘+5', action: () => buyAttributeFruit('sky', '하늘') },
-                      { id: 'LAND', label: '🍏대지열매', price: 50, desc: '대지+5', action: () => buyAttributeFruit('land', '대지') },
-                      { id: 'WATER', label: '🫐바다열매', price: 50, desc: '바다+5', action: () => buyAttributeFruit('water', '바다') },
+                      { id: 'DRINK', label: '⚡드링크', price: ENERGY_DRINK_PRICE, desc: '체력+40', action: buyEnergyDrink },
+                      { id: 'SKY', label: '🍑하늘열매', price: ATTRIBUTE_FRUIT_PRICE, desc: '하늘+5 행복+7', action: () => buyAttributeFruit('sky', '하늘') },
+                      { id: 'LAND', label: '🍏대지열매', price: ATTRIBUTE_FRUIT_PRICE, desc: '대지+5 행복+7', action: () => buyAttributeFruit('land', '대지') },
+                      { id: 'WATER', label: '🫐바다열매', price: ATTRIBUTE_FRUIT_PRICE, desc: '바다+5 행복+7', action: () => buyAttributeFruit('water', '바다') },
                     ].map((it) => {
                       const canAfford = (pet.coins || 0) >= it.price;
                       return (
@@ -1533,7 +1535,7 @@ const buyAttributeFruit = (biome, label) => {
                     })}
 
                     {(() => {
-                      const canUseOrb = currentSpec.stage === 'ADULT' && (pet.coins || 0) >= 1000;
+                      const canUseOrb = currentSpec.stage === 'ADULT' && (pet.coins || 0) >= REINCARNATION_ORB_PRICE;
                       return (
                         <button
                           onClick={buyReincarnationOrb}
@@ -1554,7 +1556,7 @@ const buyAttributeFruit = (biome, label) => {
                             🔮 환생구슬 <span style={{ fontSize: '6.5px', fontWeight: '700' }}>(다른 성체 변신)</span>
                           </span>
                           <span style={{ fontSize: '7.3px', fontWeight: '900', color: !canUseOrb ? '#991b1b' : '#854d0e' }}>
-                            1000🪙
+                            {REINCARNATION_ORB_PRICE}🪙
                           </span>
                         </button>
                       );
@@ -1565,241 +1567,241 @@ const buyAttributeFruit = (biome, label) => {
             )}
 
             {/* LCD 상태 화면 */}
-{lcdScreen === 'STATUS' && (
-  <div
-    style={{
-      width: '100%',
-      height: '100%',
-      fontSize: '7.8px',
-      color: '#0f172a',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      gap: '1px',
-      padding: '1px 2px',
-      background: 'rgba(255, 255, 255, 0.52)',
-      borderRadius: '5px',
-      boxSizing: 'border-box',
-      overflow: 'hidden',
-    }}
-  >
-    <div
-      style={{
-        textAlign: 'center',
-        borderBottom: '1px solid rgba(51,65,85,0.45)',
-        paddingBottom: '1px',
-        fontWeight: '900',
-        fontSize: '7.8px',
-        lineHeight: 1.1,
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-      }}
-    >
-      {currentSpec.name} (단계 {Math.floor((pet.stageAgeSeconds ?? 0) / 60)}분 · 총 {Math.floor((pet.ageSeconds ?? 0) / 60)}분)
-    </div>
+            {lcdScreen === 'STATUS' && (
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  fontSize: '7.8px',
+                  color: '#0f172a',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '1px',
+                  padding: '1px 2px',
+                  background: 'rgba(255, 255, 255, 0.52)',
+                  borderRadius: '5px',
+                  boxSizing: 'border-box',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    textAlign: 'center',
+                    borderBottom: '1px solid rgba(51,65,85,0.45)',
+                    paddingBottom: '1px',
+                    fontWeight: '900',
+                    fontSize: '7.8px',
+                    lineHeight: 1.1,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {currentSpec.name} (단계 {Math.floor((pet.stageAgeSeconds ?? 0) / 60)}분 · 총 {Math.floor((pet.ageSeconds ?? 0) / 60)}분)
+                </div>
 
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5px' }}>
-      <StatGauge label="포만" value={pet.hunger} color="#f97316" track="rgba(255,237,213,0.9)" />
-      <StatGauge label="행복" value={pet.happiness} color="#ec4899" track="rgba(252,231,243,0.9)" />
-      <StatGauge label="체력" value={pet.energy ?? 100} color="#10b981" track="rgba(209,250,229,0.9)" />
-    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5px' }}>
+                  <StatGauge label="포만" value={pet.hunger} color="#f97316" track="rgba(255,237,213,0.9)" />
+                  <StatGauge label="행복" value={pet.happiness} color="#ec4899" track="rgba(252,231,243,0.9)" />
+                  <StatGauge label="체력" value={pet.energy ?? 100} color="#10b981" track="rgba(209,250,229,0.9)" />
+                </div>
 
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(3, 1fr)',
-        gap: '1.5px',
-        width: '100%',
-      }}
-    >
-      <div style={biomeBadgeStyle}>
-        <span>☁️하늘</span>
-        <strong>{pet.careStats?.sky ?? 1}</strong>
-      </div>
-      <div style={biomeBadgeStyle}>
-        <span>🌱대지</span>
-        <strong>{pet.careStats?.land ?? 1}</strong>
-      </div>
-      <div style={biomeBadgeStyle}>
-        <span>💧바다</span>
-        <strong>{pet.careStats?.water ?? 1}</strong>
-      </div>
-    </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gap: '1.5px',
+                    width: '100%',
+                  }}
+                >
+                  <div style={biomeBadgeStyle}>
+                    <span>☁️하늘</span>
+                    <strong>{pet.careStats?.sky ?? 1}</strong>
+                  </div>
+                  <div style={biomeBadgeStyle}>
+                    <span>🌱대지</span>
+                    <strong>{pet.careStats?.land ?? 1}</strong>
+                  </div>
+                  <div style={biomeBadgeStyle}>
+                    <span>💧바다</span>
+                    <strong>{pet.careStats?.water ?? 1}</strong>
+                  </div>
+                </div>
 
-    {canGraduate ? (
-      <button
-        onClick={() => startNextGeneration(false)}
-        style={{
-          background: '#1e293b',
-          color: '#f8fafc',
-          border: 'none',
-          borderRadius: '3px',
-          fontSize: '7.4px',
-          fontWeight: '800',
-          padding: '1.5px',
-          lineHeight: 1.1,
-          cursor: 'pointer',
-        }}
-      >
-        🥚 2세대 알 물려받기
-      </button>
-    ) : (
-      <div
-        style={{
-          fontSize: '7.2px',
-          fontWeight: '900',
-          textAlign: 'center',
-          lineHeight: 1.1,
-          paddingBottom: '1px',
-          color: '#0f172a',
-        }}
-      >
-        승리 {pet.gameWins || 0}회 · 도감 {pet.unlockedSpecies?.length || 1}/35
-      </div>
-    )}
-  </div>
-)}
+                {canGraduate ? (
+                  <button
+                    onClick={() => startNextGeneration(false)}
+                    style={{
+                      background: '#1e293b',
+                      color: '#f8fafc',
+                      border: 'none',
+                      borderRadius: '3px',
+                      fontSize: '7.4px',
+                      fontWeight: '800',
+                      padding: '1.5px',
+                      lineHeight: 1.1,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    🥚 2세대 알 물려받기
+                  </button>
+                ) : (
+                  <div
+                    style={{
+                      fontSize: '7.2px',
+                      fontWeight: '900',
+                      textAlign: 'center',
+                      lineHeight: 1.1,
+                      paddingBottom: '1px',
+                      color: '#0f172a',
+                    }}
+                  >
+                    승리 {pet.gameWins || 0}회 · 도감 {pet.unlockedSpecies?.length || 1}/35
+                  </div>
+                )}
+              </div>
+            )}
 
-{lcdScreen === 'PET' && (
-  <div
-    style={{
-      position: 'relative',
-      width: '100%',
-      height: '100%',
-      overflow: 'hidden',
-      boxSizing: 'border-box',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}
-  >
-    {/* 상단 반응 말풍선 */}
-    {reaction && (
-      <div
-        style={{
-          position: 'absolute',
-          top: '3px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 10,
-          fontSize: '8.5px',
-          fontWeight: '800',
-          color: '#0f172a',
-          background: 'rgba(255,255,255,0.92)',
-          border: '1px solid rgba(15,23,42,0.2)',
-          padding: '1.5px 6px',
-          borderRadius: '6px',
-          maxWidth: '92%',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {reaction}
-      </div>
-    )}
+            {lcdScreen === 'PET' && (
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: '100%',
+                  overflow: 'hidden',
+                  boxSizing: 'border-box',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {/* 상단 반응 말풍선 */}
+                {reaction && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '3px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      zIndex: 10,
+                      fontSize: '8.5px',
+                      fontWeight: '800',
+                      color: '#0f172a',
+                      background: 'rgba(255,255,255,0.92)',
+                      border: '1px solid rgba(15,23,42,0.2)',
+                      padding: '1.5px 6px',
+                      borderRadius: '6px',
+                      maxWidth: '92%',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {reaction}
+                  </div>
+                )}
 
-    {/* 캐릭터 + 그림자 (LCD 중앙에서 살짝 아래로 고정) */}
-    <div
-      onClick={handlePetTouch}
-      style={{
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        transform: `translate(${walkX}px, -3.5px)`,
-        transition: 'transform 0.55s ease-in-out',
-        cursor: 'pointer',
-        maxHeight: '100%',
-      }}
-    >
-      {heartBursts.map((id, idx) => {
-  const offsetX = idx % 2 === 0 ? -12 : 12;
-  return (
-    <span
-      key={id}
-      style={{
-        position: 'absolute',
-        top: '30%',
-        left: `calc(50% + ${offsetX}px)`,
-        fontSize: '13px',
-        lineHeight: 1,
-        pointerEvents: 'none',
-        zIndex: 12,
-        textShadow: '0 1px 4px rgba(15, 23, 42, 0.35)',
-        animation: 'petFloatHeart 0.9s ease-out forwards',
-      }}
-    >
-      💕
-    </span>
-  );
-})}
-      <div
-        style={{
-          animation: isSleeping ? 'none' : 'petBreathe 2.4s ease-in-out infinite',
-          transformOrigin: 'bottom center',
-          lineHeight: 0,
-        }}
-      >
-        <PetSprite
-          speciesId={pet.speciesId}
-          direction={direction}
-          frame={frame}
-          actionState={actionState}
-          isSleeping={isSleeping}
-          isDirty={pet.cleanliness < 35}
-          lcdMode={false}
-          customSize={76}
-          style={{ maxHeight: '76px', objectFit: 'contain' }}
-        />
-      </div>
+                {/* 캐릭터 + 그림자 (LCD 중앙에서 살짝 아래로 고정) */}
+                <div
+                  onClick={handlePetTouch}
+                  style={{
+                    position: 'relative',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transform: `translate(${walkX}px, -3.5px)`,
+                    transition: 'transform 0.55s ease-in-out',
+                    cursor: 'pointer',
+                    maxHeight: '100%',
+                  }}
+                >
+                  {heartBursts.map((id, idx) => {
+                    const offsetX = idx % 2 === 0 ? -12 : 12;
+                    return (
+                      <span
+                        key={id}
+                        style={{
+                          position: 'absolute',
+                          top: '30%',
+                          left: `calc(50% + ${offsetX}px)`,
+                          fontSize: '13px',
+                          lineHeight: 1,
+                          pointerEvents: 'none',
+                          zIndex: 12,
+                          textShadow: '0 1px 4px rgba(15, 23, 42, 0.35)',
+                          animation: 'petFloatHeart 0.9s ease-out forwards',
+                        }}
+                      >
+                        💕
+                      </span>
+                    );
+                  })}
+                  <div
+                    style={{
+                      animation: isSleeping ? 'none' : 'petBreathe 2.4s ease-in-out infinite',
+                      transformOrigin: 'bottom center',
+                      lineHeight: 0,
+                    }}
+                  >
+                    <PetSprite
+                      speciesId={pet.speciesId}
+                      direction={direction}
+                      frame={frame}
+                      actionState={actionState}
+                      isSleeping={isSleeping}
+                      isDirty={pet.cleanliness < 35}
+                      lcdMode={false}
+                      customSize={76}
+                      style={{ maxHeight: '76px', objectFit: 'contain' }}
+                    />
+                  </div>
 
-      {/* 발밑 접지 그림자 */}
-      <div
-        style={{
-          width: '56px',
-          height: '10px',
-          marginTop: '-4px',
-          borderRadius: '999px',
-          background:
-            'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.2) 55%, rgba(15, 23, 42, 0) 78%)',
-          transform:
-            actionState === 'HAPPY' && frame === 0
-              ? 'scaleX(0.72)'
-              : frame === 1
-              ? 'scaleX(0.88)'
-              : 'scaleX(1)',
-          opacity:
-            actionState === 'HAPPY' && frame === 0
-              ? 0.4
-              : frame === 1
-              ? 0.65
-              : 0.85,
-          transition: 'transform 0.18s ease, opacity 0.18s ease',
-          pointerEvents: 'none',
-        }}
-      />
-    </div>
+                  {/* 발밑 접지 그림자 */}
+                  <div
+                    style={{
+                      width: '56px',
+                      height: '10px',
+                      marginTop: '-4px',
+                      borderRadius: '999px',
+                      background:
+                        'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.2) 55%, rgba(15, 23, 42, 0) 78%)',
+                      transform:
+                        actionState === 'HAPPY' && frame === 0
+                          ? 'scaleX(0.72)'
+                          : frame === 1
+                          ? 'scaleX(0.88)'
+                          : 'scaleX(1)',
+                      opacity:
+                        actionState === 'HAPPY' && frame === 0
+                          ? 0.4
+                          : frame === 1
+                          ? 0.65
+                          : 0.85,
+                      transition: 'transform 0.18s ease, opacity 0.18s ease',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                </div>
 
-    {/* 똥 표시: 하단 테두리 안쪽으로 고정 */}
-    {pet.poopCount > 0 && (
-      <span
-        style={{
-          position: 'absolute',
-          right: '8px',
-          bottom: '10px',
-          fontSize: '12px',
-          lineHeight: 1,
-          pointerEvents: 'none',
-        }}
-      >
-        {'💩'.repeat(Math.min(pet.poopCount, 2))}
-      </span>
-    )}
-  </div>
-)}
+                {/* 똥 표시: 하단 테두리 안쪽으로 고정 */}
+                {pet.poopCount > 0 && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      right: '8px',
+                      bottom: '10px',
+                      fontSize: '12px',
+                      lineHeight: 1,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    {'💩'.repeat(Math.min(pet.poopCount, 2))}
+                  </span>
+                )}
+              </div>
+            )}
           </TamagotchiShell>
         </div>
       </div>
@@ -2022,7 +2024,6 @@ function StatGauge({ label, value, color = '#1e293b', track = 'rgba(255,255,255,
     </div>
   );
 }
-
 
 const topBtnStyle = {
   background: '#ffffff',
