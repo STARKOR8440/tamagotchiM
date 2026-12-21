@@ -1,3 +1,32 @@
+export const SECRET_CHAR_IMG_MAP = {
+  SECRET_CLOCKWORK: './chars/secret-clockwork.png',
+  SECRET_PRISM_SERAPH: './chars/secret-prism-seraph.png',
+  SECRET_WAFFLE_CROWN: './chars/secret-waffle-crown.png',
+  SECRET_CACAO_MAGMA: './chars/secret-cacao-magma.png',
+  SECRET_NEBULA_ORBITER: './chars/secret-nebula-orbiter.png',
+};
+
+export const CHAR_IMG_BASE = './chars';
+
+export function normalizeSpeciesId(speciesId) {
+  if (!speciesId) return 'BABY_MARU';
+  if (LEGACY_SECRET_ID_MAP[speciesId]) return LEGACY_SECRET_ID_MAP[speciesId];
+  return SPECIES[speciesId] || SECRET_SPECIES[speciesId] ? speciesId : 'BABY_MARU';
+}
+
+export function getSpeciesCharImg(speciesId) {
+  const id = normalizeSpeciesId(speciesId);
+  if (SECRET_CHAR_IMG_MAP[id]) return SECRET_CHAR_IMG_MAP[id];
+  return `${CHAR_IMG_BASE}/${id.toLowerCase().replace(/_/g, '-')}.png`;
+}
+
+export function migrateUnlockedList(unlocked = []) {
+  const set = new Set();
+  for (const rawId of unlocked) {
+    set.add(normalizeSpeciesId(rawId));
+  }
+  return Array.from(set);
+}
 export const SPECIES = {
   // 0단계: 알 (1종)
   EGG: { id: 'EGG', stage: 'EGG', name: '신비한 알', biome: 'ALL', color: '#fef08a', ear: 'none' },
@@ -237,32 +266,3 @@ export const SECRET_SPECIES = {
   },
 };
 
-export const SECRET_CHAR_IMG_MAP = {
-  SECRET_CLOCKWORK: './chars/secret-clockwork.png',
-  SECRET_PRISM_SERAPH: './chars/secret-prism-seraph.png',
-  SECRET_WAFFLE_CROWN: './chars/secret-waffle-crown.png',
-  SECRET_CACAO_MAGMA: './chars/secret-cacao-magma.png',
-  SECRET_NEBULA_ORBITER: './chars/secret-nebula-orbiter.png',
-};
-
-export const CHAR_IMG_BASE = './chars';
-
-export function normalizeSpeciesId(speciesId) {
-  if (!speciesId) return 'BABY_MARU';
-  if (LEGACY_SECRET_ID_MAP[speciesId]) return LEGACY_SECRET_ID_MAP[speciesId];
-  return SPECIES[speciesId] || SECRET_SPECIES[speciesId] ? speciesId : 'BABY_MARU';
-}
-
-export function getSpeciesCharImg(speciesId) {
-  const id = normalizeSpeciesId(speciesId);
-  if (SECRET_CHAR_IMG_MAP[id]) return SECRET_CHAR_IMG_MAP[id];
-  return `${CHAR_IMG_BASE}/${id.toLowerCase().replace(/_/g, '-')}.png`;
-}
-
-export function migrateUnlockedList(unlocked = []) {
-  const set = new Set();
-  for (const rawId of unlocked) {
-    set.add(normalizeSpeciesId(rawId));
-  }
-  return Array.from(set);
-}
