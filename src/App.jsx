@@ -13,11 +13,10 @@ import {
   evolveCrossRandom,
   reincarnateAdult,
   resolveSecretVariant,
+  normalizeSpeciesId,
+  migrateUnlockedList,
 } from './evolutionTree';
 import { sfx } from './sound';
-
-const migratedSpeciesId = normalizeSpeciesId(pet.speciesId);
-const migratedUnlocked = migrateUnlockedList(pet.unlockedSpecies);
 
 const STORAGE_KEY = 'mobile_tamagotchi_pwa_v2';
 const LEGACY_STORAGE_KEYS = ['mobile_tamagotchi_pwa_v1'];
@@ -190,10 +189,13 @@ export default function App() {
     }
 
     const parsed = JSON.parse(saved);
+    const normalizedSavedId = normalizeSpeciesId(parsed.speciesId);
+    const normalizedUnlocked = migrateUnlockedList(parsed.unlockedSpecies || ['EGG']);
+    const normalizedSecretHistory = migrateUnlockedList(parsed.secretHistory || []);
     const elapsed = Math.max(0, Math.floor((now - (parsed.lastUpdated || now)) / 1000));
     const decay = Math.floor(elapsed / 90);
     const energyGain = Math.floor(elapsed / 15);
-    const isAdult = SPECIES[parsed.speciesId]?.stage === 'ADULT';
+    const isAdult = SPECIES[normalizedSavedId]?.stage === 'ADULT';
     const nextClean = Math.max(0, (parsed.cleanliness ?? 90) - decay);
 
     return {
