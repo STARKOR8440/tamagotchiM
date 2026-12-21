@@ -187,7 +187,7 @@ export const STAGE_EVOLUTION_SECONDS = {
 export function checkEvolutionStatus(pet) {
   const normalizedId = normalizeSpeciesId(pet?.speciesId);
   const currentSpec = SPECIES[normalizedId] || SPECIES.EGG;
-  const stageAge = Math.max(0, Number(pet?.stageAgeSeconds ?? pet?.ageSeconds ?? 0));
+  const stageAge = Math.max(0, Number(pet?.stageAgeSeconds ?? 0));
 
   if (currentSpec.stage === 'EGG') {
     if (stageAge >= STAGE_EVOLUTION_SECONDS.EGG) return { ready: true };
