@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import PetSprite from './PetSprite';
-import { SPECIES } from './evolutionTree';
+import {
+  SPECIES,
+  SECRET_SPECIES,
+  SECRET_VARIANTS,
+  normalizeSpeciesId,
+  migrateUnlockedList,
+} from './evolutionTree';
 import { sfx } from './sound';
 
 const STAGE_ORDER = [
@@ -17,21 +23,28 @@ const BIOME_META = {
   water: { label: '바다', icon: '💧', color: '#0ea5e9' },
 };
 
-const SECRET_SPACE_VARIANTS = (() => {
-  const fromSpecies = Object.keys(SPECIES).filter((k) => SPECIES[k]?.isSecretVariant);
-  return fromSpecies.length > 0
-    ? fromSpecies
-    : ['SECRET_WOODY', 'SECRET_GROGU', 'SECRET_KITTY', 'SECRET_R2D2', 'SECRET_SNOOPY'];
-})();
+const ALL_SPECIES = { ...SPECIES, ...(SECRET_SPECIES || {}) };
+
+const SECRET_SPACE_VARIANTS =
+  Array.isArray(SECRET_VARIANTS) && SECRET_VARIANTS.length > 0
+    ? SECRET_VARIANTS
+    : [
+        'SECRET_CLOCKWORK',
+        'SECRET_PRISM_SERAPH',
+        'SECRET_WAFFLE_CROWN',
+        'SECRET_CACAO_MAGMA',
+        'SECRET_NEBULA_ORBITER',
+      ];
 
 const buildFallbackHint = (spec) => {
   if (!spec) return '새로운 조건으로 육성해 보세요.';
   if (spec.hint && String(spec.hint).trim()) return spec.hint;
   if (spec.stage === 'EGG') return '시간이 지나면 부화합니다.';
-  if (spec.isSecretVariant || spec.id === 'LEGEND_SECRET') {
+  if (spec.isSecretVariant || spec.isSecret || spec.id === 'LEGEND_SECRET') {
     return '하늘·대지·바다 각 50↑ 및 미니게임 50승↑ 조건으로 도전해 보세요.';
   }
-  const biomeLabel = BIOME_META[spec.biome]?.label;
+  const biomeKey = String(spec.biome || '').toLowerCase();
+  const biomeLabel = BIOME_META[biomeKey]?.label;
   if (spec.stage === 'ADULT' && biomeLabel) {
     return `${biomeLabel} 속성을 높게 키운 뒤 성체 진화를 노려보세요.`;
   }
@@ -48,29 +61,45 @@ export default function EvolutionDexModal({
   careStats = { sky: 1, land: 1, water: 1 },
   onClose,
 }) {
-  const allList = Object.values(SPECIES).filter((sp) => !sp.isSecretVariant);
-  const totalCount = allList.length;
-  const unlockedCount = unlockedSpecies.length;
-
-  const [selectedId, setSelectedId] = useState(
-    SPECIES[currentSpeciesId]?.isSecretVariant ? 'LEGEND_SECRET' : currentSpeciesId
+  const normalizedCurrentId = normalizeSpeciesId(currentSpeciesId);
+  const normalizedUnlocked = useMemo(
+    () => migrateUnlockedList(unlockedSpecies),
+    [unlockedSpecies]
+  );
+  const normalizedSecretHistory = useMemo(
+    () => migrateUnlockedList(secretHistory),
+    [secretHistory]
   );
 
-  const selectedSpec = SPECIES[selectedId] || SPECIES.EGG;
-  const isSelectedUnlocked = unlockedSpecies.includes(selectedId);
+  const allList = useMemo(
+    () => Object.values(SPECIES).filter((sp) => !sp.isSecretVariant && !sp.isSecret),
+    []
+  );
+  const validIdSet = useMemo(() => new Set(allList.map((sp) => sp.id)), [allList]);
+  const totalCount = allList.length;
+  const unlockedCount = normalizedUnlocked.filter((id) => validIdSet.has(id)).length;
+
+  const [selectedId, setSelectedId] = useState(
+    ALL_SPECIES[normalizedCurrentId]?.isSecretVariant || ALL_SPECIES[normalizedCurrentId]?.isSecret
+      ? 'LEGEND_SECRET'
+      : normalizedCurrentId
+  );
+
+  const selectedSpec = ALL_SPECIES[selectedId] || SPECIES.EGG;
+  const isSelectedUnlocked = normalizedUnlocked.includes(selectedId);
   const isSecretSpaceSlot = selectedId === 'LEGEND_SECRET';
 
   const latestSecretId =
-    SPECIES[currentSpeciesId]?.isSecretVariant
-      ? currentSpeciesId
-      : secretHistory[secretHistory.length - 1] || 'SECRET_WOODY';
+    ALL_SPECIES[normalizedCurrentId]?.isSecretVariant || ALL_SPECIES[normalizedCurrentId]?.isSecret
+      ? normalizedCurrentId
+      : normalizedSecretHistory[normalizedSecretHistory.length - 1] || SECRET_SPACE_VARIANTS[0];
 
   const displaySpec =
     isSecretSpaceSlot && isSelectedUnlocked
-      ? SPECIES[latestSecretId] || selectedSpec
+      ? ALL_SPECIES[latestSecretId] || selectedSpec
       : selectedSpec;
 
-  const maxCare = Math.max(10, careStats.sky, careStats.land, careStats.water);
+  const maxCare = Math.max(50, careStats.sky || 0, careStats.land || 0, careStats.water || 0);
 
   return (
     <div
@@ -83,13 +112,14 @@ export default function EvolutionDexModal({
         borderRadius: '26px',
         border: '3.5px solid #38bdf8',
         boxShadow: '0 24px 50px rgba(0, 0, 0, 0.45)',
-        padding: '18px',
+        padding: '16px',
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
         gap: '12px',
         color: '#0f172a',
         userSelect: 'none',
+        minWidth: 0,
       }}
     >
       {/* 상단 타이틀 바 */}
@@ -112,7 +142,10 @@ export default function EvolutionDexModal({
           </span>
         </div>
         <button
-          onClick={onClose}
+          onClick={() => {
+            sfx.beep();
+            onClose?.();
+          }}
           style={{
             background: '#ef4444',
             color: '#ffffff',
@@ -149,7 +182,7 @@ export default function EvolutionDexModal({
             const val = careStats[key] || 0;
             const pct = Math.min(100, Math.round((val / maxCare) * 100));
             return (
-              <div key={key} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <div key={key} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '800' }}>
                   <span>{meta.icon} {meta.label}</span>
                   <span style={{ color: meta.color }}>{val}</span>
@@ -196,16 +229,23 @@ export default function EvolutionDexModal({
             flexShrink: 0,
             padding: '4px',
             boxSizing: 'border-box',
+            overflow: 'hidden',
           }}
         >
           {isSelectedUnlocked ? (
-            <PetSprite speciesId={displaySpec.id} frame={0} lcdMode={false} size={62} />
+            <PetSprite
+              speciesId={displaySpec.id}
+              frame={0}
+              lcdMode={false}
+              customSize={56}
+              style={{ width: '100%', height: '100%', maxWidth: 56, maxHeight: 56, objectFit: 'contain' }}
+            />
           ) : (
             <span style={{ fontSize: '26px', color: '#94a3b8', fontWeight: '900' }}>?</span>
           )}
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '16px', fontWeight: '900', color: '#0f172a' }}>
               {isSelectedUnlocked ? displaySpec.name : '미발견 캐릭터'}
@@ -221,20 +261,23 @@ export default function EvolutionDexModal({
                 border: '1px solid #bae6fd',
               }}
             >
-              {selectedSpec.stageLabel || selectedSpec.stage} · {BIOME_META[selectedSpec.biome]?.label || '기본'}
+              {selectedSpec.stageLabel || selectedSpec.stage} ·{' '}
+              {BIOME_META[String(selectedSpec.biome || '').toLowerCase()]?.label || selectedSpec.biome || '기본'}
             </span>
           </div>
           <div style={{ fontSize: '12.5px', color: '#334155', lineHeight: 1.4 }}>
             {isSelectedUnlocked
-              ? displaySpec.desc || '수집 완료된 캐릭터입니다.'
+              ? displaySpec.perk
+                ? `${displaySpec.desc || '수집 완료된 캐릭터입니다.'} (${displaySpec.perk})`
+                : displaySpec.desc || '수집 완료된 캐릭터입니다.'
               : `힌트: ${buildFallbackHint(selectedSpec)}`}
           </div>
 
           {isSecretSpaceSlot && (
             <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#7e22ce', marginTop: '2px' }}>
-              🎁 시크릿 에디션 수집 ({secretHistory.length}/{SECRET_SPACE_VARIANTS.length}):{' '}
+              🎁 시크릿 에디션 수집 ({normalizedSecretHistory.length}/{SECRET_SPACE_VARIANTS.length}):{' '}
               {SECRET_SPACE_VARIANTS.map((sid) =>
-                secretHistory.includes(sid) ? SPECIES[sid]?.name?.split(' ')[1] || sid : '???'
+                normalizedSecretHistory.includes(sid) ? ALL_SPECIES[sid]?.name || sid : '???'
               ).join(' · ')}
             </div>
           )}
@@ -245,7 +288,9 @@ export default function EvolutionDexModal({
       <div
         style={{
           flex: 1,
+          minHeight: 0,
           overflowY: 'auto',
+          overflowX: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
@@ -255,22 +300,25 @@ export default function EvolutionDexModal({
         {STAGE_ORDER.map((st) => {
           const group = allList.filter((sp) => sp.stage === st.key);
           return (
-            <div key={st.key} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div key={st.key} style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
               <div style={{ fontSize: '13px', fontWeight: '800', color: '#475569' }}>
-                {st.label} ({group.filter((g) => unlockedSpecies.includes(g.id)).length}/{group.length})
+                {st.label} ({group.filter((g) => normalizedUnlocked.includes(g.id)).length}/{group.length})
               </div>
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(5, 1fr)',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(74px, 1fr))',
                   gap: '7px',
+                  width: '100%',
                 }}
               >
                 {group.map((sp) => {
-                  const unlocked = unlockedSpecies.includes(sp.id);
+                  const unlocked = normalizedUnlocked.includes(sp.id);
                   const isCurrent =
-                    sp.id === currentSpeciesId ||
-                    (sp.id === 'LEGEND_SECRET' && SPECIES[currentSpeciesId]?.isSecretVariant);
+                    sp.id === normalizedCurrentId ||
+                    (sp.id === 'LEGEND_SECRET' &&
+                      (ALL_SPECIES[normalizedCurrentId]?.isSecretVariant ||
+                        ALL_SPECIES[normalizedCurrentId]?.isSecret));
                   const isSelected = sp.id === selectedId;
                   const spriteToShow =
                     sp.id === 'LEGEND_SECRET' && unlocked ? latestSecretId : sp.id;
@@ -290,7 +338,7 @@ export default function EvolutionDexModal({
                           ? '2px solid #22c55e'
                           : '1.5px solid #e2e8f0',
                         borderRadius: '14px',
-                        padding: '6px 3px',
+                        padding: '6px 4px',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
@@ -298,7 +346,9 @@ export default function EvolutionDexModal({
                         gap: '2px',
                         cursor: 'pointer',
                         position: 'relative',
-                        minHeight: '68px',
+                        minHeight: '72px',
+                        minWidth: 0,
+                        overflow: 'hidden',
                       }}
                     >
                       {isCurrent && (
@@ -310,6 +360,7 @@ export default function EvolutionDexModal({
                             fontSize: '9px',
                             fontWeight: '900',
                             color: '#16a34a',
+                            zIndex: 1,
                           }}
                         >
                           NOW
@@ -319,14 +370,20 @@ export default function EvolutionDexModal({
                         <div
                           style={{
                             width: '100%',
-                            height: '52px',
+                            height: '46px',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            overflow: 'visible',
+                            overflow: 'hidden',
                           }}
                         >
-                          <PetSprite speciesId={spriteToShow} frame={0} lcdMode={false} size={48} />
+                          <PetSprite
+                            speciesId={spriteToShow}
+                            frame={0}
+                            lcdMode={false}
+                            customSize={42}
+                            style={{ width: '100%', height: '100%', maxWidth: 42, maxHeight: 42, objectFit: 'contain' }}
+                          />
                         </div>
                       ) : (
                         <div
@@ -356,7 +413,7 @@ export default function EvolutionDexModal({
                       >
                         {unlocked
                           ? sp.id === 'LEGEND_SECRET'
-                            ? SPECIES[spriteToShow]?.name?.split(' ')[1] || '시크릿'
+                            ? ALL_SPECIES[spriteToShow]?.name || '시크릿'
                             : sp.name
                           : '???'}
                       </span>
