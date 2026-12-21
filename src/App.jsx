@@ -1669,7 +1669,7 @@ export default function App() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        transform: `translate(${walkX}px, -4px)`,
+        transform: `translate(${walkX}px, -3.5px)`,
         transition: 'transform 0.55s ease-in-out',
         cursor: 'pointer',
         maxHeight: '100%',
@@ -1745,7 +1745,7 @@ export default function App() {
         style={{
           position: 'absolute',
           right: '8px',
-          bottom: '12px',
+          bottom: '10px',
           fontSize: '12px',
           lineHeight: 1,
           pointerEvents: 'none',
