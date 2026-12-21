@@ -24,7 +24,7 @@ const IR_BATTLE_STORAGE_KEY = 'tamagotchi_ir_battle_v1';
 
 const MENU_IDS = ['FEED', 'PLAY', 'CLEAN', 'SHOP', 'STATUS', 'DEX'];
 const DEV_PASSCODE = '0330';
-
+const FALLBACK_SKIN = 'CLASSIC_SANTA';
 const DEFAULT_SKIN_KEY = 'CLASSIC_SANTA';
 const SKIN_MIGRATION_VERSION = 2;
 const STANDARD_SKIN_PRICE = 100;
