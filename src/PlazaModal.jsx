@@ -58,7 +58,6 @@ export default function PlazaModal({
 
   const normalizedGiftCoins = Math.max(1, Math.min(999999, Math.floor(Number(giftCoinAmount) || 1)));
 
-  // 내 접속 상태(Presence) 등록 및 15초마다 하트비트 갱신
   useEffect(() => {
     const pushPresence = async () => {
       const payload = {
@@ -91,7 +90,6 @@ export default function PlazaModal({
     return () => clearInterval(hb);
   }, [userId, nickname, avatarId]);
 
-  // 광장 유저 & 채팅 폴링
   useEffect(() => {
     if (!isFirebaseConfigured()) {
       setMessages((prev) =>
@@ -143,7 +141,6 @@ export default function PlazaModal({
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // 1:1 통신 방 폴링
   useEffect(() => {
     if (!joinedRoom || !isFirebaseConfigured()) return;
 
@@ -620,10 +617,18 @@ export default function PlazaModal({
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-              <div style={{ width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <div style={{ transform: 'scale(0.45)' }}>
-                  <PetSprite speciesId={avatarId} lcdMode={false} />
-                </div>
+              <div
+                style={{
+                  width: '44px',
+                  height: '44px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  overflow: 'hidden',
+                }}
+              >
+                <PetSprite speciesId={avatarId} lcdMode={false} />
               </div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '15px', fontWeight: '900', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -741,7 +746,17 @@ export default function PlazaModal({
                       overflow: 'hidden',
                     }}
                   >
-                    <div style={{ transform: 'scale(0.38)' }}>
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px',
+                        boxSizing: 'border-box',
+                      }}
+                    >
                       <PetSprite speciesId={sp.id} lcdMode={false} />
                     </div>
                   </button>
@@ -836,10 +851,17 @@ export default function PlazaModal({
                       flexShrink: 0,
                     }}
                   >
-                    <div style={{ height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <div style={{ transform: 'scale(0.4)' }}>
-                        <PetSprite speciesId={u.avatarId} lcdMode={false} />
-                      </div>
+                    <div
+                      style={{
+                        width: '44px',
+                        height: '44px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <PetSprite speciesId={u.avatarId} lcdMode={false} />
                     </div>
                     <span style={{ fontSize: '11.5px', fontWeight: '800', color: '#0f172a' }}>
                       {u.nickname}
@@ -890,7 +912,6 @@ export default function PlazaModal({
                   </button>
                 </div>
 
-                {/* 코인 금액 지정 영역 */}
                 <div
                   style={{
                     display: 'flex',
@@ -1043,7 +1064,6 @@ export default function PlazaModal({
             </form>
           </>
         ) : (
-          /* 1:1 IR 적외선 통신 대전 화면 (3종 모드 선택형) */
           <div
             style={{
               background: '#f8fafc',
@@ -1059,7 +1079,6 @@ export default function PlazaModal({
               overflowY: 'auto',
             }}
           >
-            {/* 대전 종목 선택 바 */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', width: '100%' }}>
               {BATTLE_MODES.map((m) => {
                 const isSelected = activeMode === m.id;
@@ -1182,7 +1201,6 @@ export default function PlazaModal({
                   </button>
                 </div>
 
-                {/* 배틀 무대 */}
                 <div
                   style={{
                     width: '100%',
@@ -1197,8 +1215,8 @@ export default function PlazaModal({
                     boxSizing: 'border-box',
                   }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <div style={{ transform: 'scale(0.68)' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '78px' }}>
+                    <div style={{ width: '72px', height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <PetSprite speciesId={avatarId} direction={1} frame={1} actionState="HAPPY" lcdMode={false} />
                     </div>
                     <span style={{ fontSize: '12.5px', fontWeight: '900' }}>{nickname}</span>
@@ -1216,8 +1234,8 @@ export default function PlazaModal({
                   </div>
 
                   {oppPlayer ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                      <div style={{ transform: 'scale(0.68)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '78px' }}>
+                      <div style={{ width: '72px', height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <PetSprite speciesId={oppPlayer.avatarId} direction={-1} frame={0} actionState="HAPPY" lcdMode={false} />
                       </div>
                       <span style={{ fontSize: '12.5px', fontWeight: '900' }}>{oppPlayer.nickname}</span>
@@ -1229,7 +1247,6 @@ export default function PlazaModal({
                   )}
                 </div>
 
-                {/* 종목별 입력 컨트롤 */}
                 {oppPlayer && !bothChosen && (
                   <>
                     <div style={{ fontSize: '13px', fontWeight: '800', color: '#334155', textAlign: 'center' }}>

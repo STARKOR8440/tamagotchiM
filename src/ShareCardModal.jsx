@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SPECIES, SECRET_VARIANTS} from './evolutionTree';
+import { SPECIES, SECRET_VARIANTS, getSpeciesCharImg } from './evolutionTree';
 import { SHELL_SKINS } from './TamagotchiShell';
 import { sfx } from './sound';
 
@@ -64,70 +64,90 @@ export default function ShareCardModal({ pet, onClose }) {
     ctx.fillStyle = skin.lcdBg || '#cbd5c0';
     ctx.fillRect(W / 2 - 76, 240, 152, 144);
 
-    // 액정 내부 정보 텍스트 및 캐릭터 심볼
+    // 액정 내부 정보 텍스트
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 14px monospace';
     ctx.fillText(`SKIN: ${skin.name}`, W / 2, 262);
 
-    // 캐릭터 컬러 엠블럼 렌더링
-    ctx.fillStyle = spec.color || '#fde047';
-    ctx.beginPath();
-    ctx.arc(W / 2, 314, 34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#0f172a';
-    ctx.stroke();
+    const drawFallbackEmblem = () => {
+      ctx.fillStyle = spec.color || '#fde047';
+      ctx.beginPath();
+      ctx.arc(W / 2, 314, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
 
-    // 귀여운 눈 표현
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(W / 2 - 14, 306, 6, 10);
-    ctx.fillRect(W / 2 + 8, 306, 6, 10);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(W / 2 - 13, 307, 3, 4);
-    ctx.fillRect(W / 2 + 9, 307, 3, 4);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(W / 2 - 14, 306, 6, 10);
+      ctx.fillRect(W / 2 + 8, 306, 6, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(W / 2 - 13, 307, 3, 4);
+      ctx.fillRect(W / 2 + 9, 307, 3, 4);
+    };
 
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 14px monospace';
-    ctx.fillText(`COINS: ${pet.coins}G`, W / 2, 374);
+    const finalizeCard = () => {
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(`COINS: ${pet.coins}G`, W / 2, 374);
 
-    // 캐릭터 이름 배너
-    ctx.fillStyle = spec.isLegend ? '#fef08a' : '#e0f2fe';
-    ctx.fillRect(55, 505, W - 110, 48);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.fillText(spec.name, W / 2, 537);
+      // 캐릭터 이름 배너
+      ctx.fillStyle = spec.isLegend ? '#fef08a' : '#e0f2fe';
+      ctx.fillRect(55, 505, W - 110, 48);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(spec.name, W / 2, 537);
 
-    // 하단 육성 스탯 요약 박스
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = 'bold 16px sans-serif';
-    const ageHours = Math.floor((pet.ageSeconds || 0) / 3600);
-    const ageMins = Math.floor(((pet.ageSeconds || 0) % 3600) / 60);
-    ctx.fillText(
-      `나이: ${ageHours}시간 ${ageMins}분  |  미니게임: ${pet.gameWins || 0}승`,
-      W / 2,
-      588
-    );
+      // 하단 육성 스탯 요약 박스
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 16px sans-serif';
+      const ageHours = Math.floor((pet.ageSeconds || 0) / 3600);
+      const ageMins = Math.floor(((pet.ageSeconds || 0) % 3600) / 60);
+      ctx.fillText(
+        `나이: ${ageHours}시간 ${ageMins}분  |  미니게임: ${pet.gameWins || 0}승`,
+        W / 2,
+        588
+      );
 
-// 캔버스 하단 스탯 출력 줄 수정 (약 114번째 줄)
-    ctx.fillText(
-      `도감 달성: ${unlockedCount} / ${visibleTotal}종  |  시크릿: ${pet.secretHistory?.length || 0} / ${SECRET_VARIANTS.length}종`,
-      W / 2,
-      618
-    );
+      ctx.fillText(
+        `도감 달성: ${unlockedCount} / ${visibleTotal}종  |  시크릿: ${pet.secretHistory?.length || 0} / ${SECRET_VARIANTS.length}종`,
+        W / 2,
+        618
+      );
 
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 15px sans-serif';
-    ctx.fillText(
-      `하늘 ${pet.careStats?.sky || 1}  ·  대지 ${pet.careStats?.land || 1}  ·  바다 ${pet.careStats?.water || 1}`,
-      W / 2,
-      650
-    );
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(
+        `하늘 ${pet.careStats?.sky || 1}  ·  대지 ${pet.careStats?.land || 1}  ·  바다 ${pet.careStats?.water || 1}`,
+        W / 2,
+        650
+      );
 
-    ctx.fillStyle = '#64748b';
-    ctx.font = '12px sans-serif';
-    ctx.fillText(new Date().toLocaleDateString('ko-KR'), W / 2, 682);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(new Date().toLocaleDateString('ko-KR'), W / 2, 682);
 
-    setImgUrl(canvas.toDataURL('image/png'));
+      setImgUrl(canvas.toDataURL('image/png'));
+    };
+
+    let cancelled = false;
+    const charImg = new Image();
+    charImg.onload = () => {
+      if (cancelled) return;
+      const boxSize = 96;
+      ctx.drawImage(charImg, W / 2 - boxSize / 2, 266, boxSize, boxSize);
+      finalizeCard();
+    };
+    charImg.onerror = () => {
+      if (cancelled) return;
+      drawFallbackEmblem();
+      finalizeCard();
+    };
+    charImg.src = getSpeciesCharImg(spec.id);
+
+    return () => {
+      cancelled = true;
+    };
   }, [pet, spec, skin, unlockedCount, visibleTotal]);
 
   const handleDownload = () => {

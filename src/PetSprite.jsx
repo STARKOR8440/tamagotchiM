@@ -1,5 +1,9 @@
 import React from 'react';
 import { SPECIES } from './evolutionTree';
+import React, { useState, useEffect } from 'react';
+import { SPECIES, getSpeciesCharImg } from './evolutionTree';
+
+
 
 function shadeColor(hex, percent) {
   if (!hex || !hex.startsWith('#')) return hex;
@@ -26,7 +30,58 @@ function SecretPixelSprite({ sprite, frame, size, transformStyle }) {
   );
 }
 
-const SECRET_SPRITES = {
+export default function PetSprite({
+  speciesId = 'BABY_MARU',
+  direction = 1,
+  frame = 0,
+  actionState = 'IDLE',
+  isDragging = false,
+  isSleeping = false,
+  isDirty = false,
+  isOverheated = false,
+  lcdMode = false,
+}) {}
+  const spec = SPECIES[speciesId] || SPECIES.BABY_MARU;
+  const size = lcdMode ? 72 : 104;
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [speciesId]);
+
+  const effectiveDir = speciesId === 'SECRET_SNOOPY' ? -direction : direction;
+  const bounceY = isDragging ? 0 : actionState === 'HAPPY' ? (frame === 0 ? -5 : 0) : frame === 1 ? -2 : 0;
+
+  const transformStyle = {
+    transform: `scaleX(${effectiveDir}) translateY(${bounceY}px)`,
+    transition: 'transform 0.14s steps(2)',
+    filter: lcdMode
+      ? 'grayscale(100%) contrast(185%) brightness(92%)'
+      : spec.isLegend
+      ? 'drop-shadow(0 6px 12px rgba(250,204,21,0.55))'
+      : 'drop-shadow(0 6px 10px rgba(15,23,42,0.32))',
+  };
+
+  if (!imgFailed) {
+    return (
+      <img
+        src={getSpeciesCharImg(spec.id)}
+        alt={spec.name}
+        draggable={false}
+        onError={() => setImgFailed(true)}
+        style={{
+          width: `${size}px`,
+          height: `${size}px`,
+          objectFit: 'contain',
+          userSelect: 'none',
+          pointerEvents: 'none',
+          ...transformStyle,
+        }}
+      />
+    );
+  }
+
+  const SECRET_SPRITES = {
   // 1. 보안관 우디
   SECRET_WOODY: {
     palette: {

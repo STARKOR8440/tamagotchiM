@@ -1,3 +1,10 @@
+export const CHAR_IMG_BASE = './chars';
+
+export function getSpeciesCharImg(speciesId) {
+  const id = SPECIES[speciesId] ? speciesId : 'BABY_MARU';
+  return `${CHAR_IMG_BASE}/${id.toLowerCase().replace(/_/g, '-')}.png`;
+}
+
 export const SPECIES = {
   // 0단계: 알 (1종)
   EGG: { id: 'EGG', stage: 'EGG', name: '신비한 알', biome: 'ALL', color: '#fef08a', ear: 'none' },
