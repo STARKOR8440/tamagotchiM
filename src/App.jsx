@@ -1629,6 +1629,9 @@ export default function App() {
       height: '100%',
       overflow: 'hidden',
       boxSizing: 'border-box',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
     }}
   >
     {/* 상단 반응 말풍선 */}
@@ -1636,7 +1639,7 @@ export default function App() {
       <div
         style={{
           position: 'absolute',
-          top: '4px',
+          top: '3px',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 10,
@@ -1657,110 +1660,100 @@ export default function App() {
       </div>
     )}
 
-    {/* 공통 바닥선 기준 영역 (하단 경계에서 띄움) */}
+    {/* 캐릭터 + 그림자 (LCD 중앙에서 살짝 아래로 고정) */}
     <div
+      onClick={handlePetTouch}
       style={{
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: '18px',
+        position: 'relative',
         display: 'flex',
-        alignItems: 'flex-end',
+        flexDirection: 'column',
+        alignItems: 'center',
         justifyContent: 'center',
-        pointerEvents: 'none',
+        transform: `translate(${walkX}px, 8px)`,
+        transition: 'transform 0.55s ease-in-out',
+        cursor: 'pointer',
+        maxHeight: '100%',
       }}
     >
-      {/* 좌우 어슬렁거리는 캐릭터 + 그림자 */}
-      <div
-        onClick={handlePetTouch}
-        style={{
-          position: 'relative',
-          display: 'inline-flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          cursor: 'pointer',
-          pointerEvents: 'auto',
-          transform: `translateX(${walkX}px)`,
-          transition: 'transform 0.55s ease-in-out',
-        }}
-      >
-        {heartBursts.map((id) => (
-          <span
-            key={id}
-            style={{
-              position: 'absolute',
-              top: '-4px',
-              left: '50%',
-              fontSize: '12px',
-              pointerEvents: 'none',
-              zIndex: 12,
-              animation: 'petFloatHeart 0.9s ease-out forwards',
-            }}
-          >
-            💕
-          </span>
-        ))}
-
-        <div
+      {heartBursts.map((id) => (
+        <span
+          key={id}
           style={{
-            animation: isSleeping ? 'none' : 'petBreathe 2.4s ease-in-out infinite',
-            transformOrigin: 'bottom center',
+            position: 'absolute',
+            top: '-6px',
+            left: '50%',
+            fontSize: '12px',
+            pointerEvents: 'none',
+            zIndex: 12,
+            animation: 'petFloatHeart 0.9s ease-out forwards',
           }}
         >
-          <PetSprite
-            speciesId={pet.speciesId}
-            direction={direction}
-            frame={frame}
-            actionState={actionState}
-            isSleeping={isSleeping}
-            isDirty={pet.cleanliness < 35}
-            lcdMode={false}
-          />
-        </div>
+          💕
+        </span>
+      ))}
 
-        {/* 발밑 접지 그림자 */}
-        <div
-          style={{
-            width: '66px',
-            height: '14px',
-            marginTop: '2px',
-            borderRadius: '999px',
-            background:
-              'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.25) 55%, rgba(15, 23, 42, 0) 78%)',
-            transform:
-              actionState === 'HAPPY' && frame === 0
-                ? 'scaleX(0.72)'
-                : frame === 1
-                ? 'scaleX(0.88)'
-                : 'scaleX(1)',
-            opacity:
-              actionState === 'HAPPY' && frame === 0
-                ? 0.42
-                : frame === 1
-                ? 0.68
-                : 0.9,
-            transition: 'transform 0.18s ease, opacity 0.18s ease',
-            pointerEvents: 'none',
-          }}
+      <div
+        style={{
+          animation: isSleeping ? 'none' : 'petBreathe 2.4s ease-in-out infinite',
+          transformOrigin: 'bottom center',
+          lineHeight: 0,
+        }}
+      >
+        <PetSprite
+          speciesId={pet.speciesId}
+          direction={direction}
+          frame={frame}
+          actionState={actionState}
+          isSleeping={isSleeping}
+          isDirty={pet.cleanliness < 35}
+          lcdMode={false}
+          customSize={76}
+          style={{ maxHeight: '76px', objectFit: 'contain' }}
         />
       </div>
 
-      {/* 똥 표시: 캐릭터 옆 바닥선 위 */}
-      {pet.poopCount > 0 && (
-        <span
-          style={{
-            position: 'absolute',
-            right: '10px',
-            bottom: '2px',
-            fontSize: '12px',
-            lineHeight: 1,
-            pointerEvents: 'none',
-          }}
-        >
-          {'💩'.repeat(Math.min(pet.poopCount, 2))}
-        </span>
-      )}
+      {/* 발밑 접지 그림자 */}
+      <div
+        style={{
+          width: '56px',
+          height: '10px',
+          marginTop: '-4px',
+          borderRadius: '999px',
+          background:
+            'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.2) 55%, rgba(15, 23, 42, 0) 78%)',
+          transform:
+            actionState === 'HAPPY' && frame === 0
+              ? 'scaleX(0.72)'
+              : frame === 1
+              ? 'scaleX(0.88)'
+              : 'scaleX(1)',
+          opacity:
+            actionState === 'HAPPY' && frame === 0
+              ? 0.4
+              : frame === 1
+              ? 0.65
+              : 0.85,
+          transition: 'transform 0.18s ease, opacity 0.18s ease',
+          pointerEvents: 'none',
+        }}
+      />
     </div>
+
+    {/* 똥 표시: 하단 테두리 안쪽으로 고정 */}
+    {pet.poopCount > 0 && (
+      <span
+        style={{
+          position: 'absolute',
+          right: '8px',
+          bottom: '12px',
+          fontSize: '12px',
+          lineHeight: 1,
+          pointerEvents: 'none',
+        }}
+      >
+        {'💩'.repeat(Math.min(pet.poopCount, 2))}
+      </span>
+    )}
   </div>
 )}
           </TamagotchiShell>
