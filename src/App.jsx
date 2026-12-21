@@ -145,6 +145,7 @@ const INITIAL_STATE = {
   energy: 100,
   poopCount: 0,
   ageSeconds: 0,
+  stageAgeSeconds: 0,
   adultSeconds: 0,
   adultEnteredAt: null,
   gameWins: 0,
@@ -195,22 +196,41 @@ export default function App() {
     const elapsed = Math.max(0, Math.floor((now - (parsed.lastUpdated || now)) / 1000));
     const decay = Math.floor(elapsed / 90);
     const energyGain = Math.floor(elapsed / 15);
-    const isAdult = SPECIES[normalizedSavedId]?.stage === 'ADULT';
+    const savedSpec = SPECIES[normalizedSavedId] || SPECIES.EGG;
+    const isAdult = savedSpec.stage === 'ADULT';
     const nextClean = Math.max(0, (parsed.cleanliness ?? 90) - decay);
+
+    // 구버전 세이브에 stageAgeSeconds가 없으면 누적 ageSeconds가 임계값을 넘겨 즉시 스킵되는 것을 방지
+    const baseStageAge =
+      typeof parsed.stageAgeSeconds === 'number'
+        ? parsed.stageAgeSeconds
+        : savedSpec.stage === 'EGG'
+        ? Math.min(parsed.ageSeconds || 0, 299)
+        : savedSpec.stage === 'BABY'
+        ? Math.min(parsed.ageSeconds || 0, 3599)
+        : savedSpec.stage === 'KID'
+        ? Math.min(parsed.ageSeconds || 0, 21599)
+        : savedSpec.stage === 'TEEN'
+        ? Math.min(parsed.ageSeconds || 0, 86399)
+        : 0;
 
     return {
       ...INITIAL_STATE,
       ...parsed,
       userId: parsed.userId || createUserId(),
       nickname: parsed.nickname || '다마친구',
+      speciesId: normalizedSavedId,
       plazaAvatarId:
-        parsed.plazaAvatarId || (parsed.speciesId !== 'EGG' ? parsed.speciesId : 'BABY_MARU'),
+        normalizeSpeciesId(parsed.plazaAvatarId) ||
+        (normalizedSavedId !== 'EGG' ? normalizedSavedId : 'BABY_MARU'),
+      unlockedSpecies: normalizedUnlocked,
+      secretHistory: normalizedSecretHistory,
       hunger: Math.max(0, (parsed.hunger ?? 75) - decay),
       happiness: Math.max(0, (parsed.happiness ?? 75) - decay),
       cleanliness: nextClean,
       energy: Math.min(100, (parsed.energy ?? 100) + energyGain),
       poopCount:
-        SPECIES[parsed.speciesId]?.stage === 'EGG'
+        savedSpec.stage === 'EGG'
           ? 0
           : Math.min(
               3,
@@ -220,6 +240,7 @@ export default function App() {
                   : Math.floor(elapsed / 3600))
             ),
       ageSeconds: (parsed.ageSeconds || 0) + elapsed,
+      stageAgeSeconds: isAdult ? 0 : baseStageAge + elapsed,
       adultSeconds: isAdult ? (parsed.adultSeconds || 0) + elapsed : 0,
       adultEnteredAt: isAdult
         ? parsed.adultEnteredAt || now - ((parsed.adultSeconds || 0) + elapsed) * 1000
@@ -436,6 +457,7 @@ export default function App() {
       secretHistory: nextSecretHistory,
       skin: nextSkin,
       unlockedSkins: nextUnlockedSkins,
+      stageAgeSeconds: 0,
       adultEnteredAt:
         evolvedSpec.stage === 'ADULT' ? prev.adultEnteredAt || Date.now() : null,
       evolvedSpec,
@@ -450,8 +472,7 @@ export default function App() {
 
       setPet((prev) => {
         const nextAge = (prev.ageSeconds || 0) + 1;
-        const prevStageAge = prev.stageAgeSeconds ?? prev.ageSeconds ?? 0;
-        let nextStageAge = prevStageAge + 1;
+        const nextStageAge = (prev.stageAgeSeconds ?? 0) + 1;
         const currentSpec = SPECIES[prev.speciesId] || SPECIES.EGG;
         const isAdult = currentSpec.stage === 'ADULT';
         const nextAdultSec = isAdult ? (prev.adultSeconds || 0) + 1 : 0;
@@ -467,22 +488,28 @@ export default function App() {
           secretHistory: prev.secretHistory || [],
           skin: prev.skin,
           unlockedSkins: prev.unlockedSkins || ['SODA_BLUE'],
+          stageAgeSeconds: nextStageAge,
           adultEnteredAt: nextAdultEnteredAt,
         };
 
-        cconst evoStatus = checkEvolutionStatus({
-                ...prev,
-                ageSeconds: nextAge,
-                stageAgeSeconds: nextStageAge,
-              });
-              if (evoStatus.ready) {
-                const nextSpeciesId = evolveCrossRandom(currentSpec.stage, prev.careStats, prev);
-                const applied = applyEvolvedState(prev, nextSpeciesId);
-                nextStageAge = 0; // 다음 단계 카운트 0부터 재시작
-                evolvedPatch = {
-                  ...applied,
-                  stageAgeSeconds: 0,
-                };
+        const evoStatus = checkEvolutionStatus({
+          ...prev,
+          ageSeconds: nextAge,
+          stageAgeSeconds: nextStageAge,
+        });
+        if (evoStatus.ready) {
+          const nextSpeciesId = evolveCrossRandom(currentSpec.stage, prev.careStats, prev);
+          const applied = applyEvolvedState(prev, nextSpeciesId);
+          evolvedPatch = {
+            speciesId: applied.speciesId,
+            plazaAvatarId: applied.plazaAvatarId,
+            unlockedSpecies: applied.unlockedSpecies,
+            secretHistory: applied.secretHistory,
+            skin: applied.skin,
+            unlockedSkins: applied.unlockedSkins,
+            stageAgeSeconds: 0,
+            adultEnteredAt: applied.adultEnteredAt,
+          };
           sfx.evolve();
           triggerAction('HAPPY');
           triggerReaction(
@@ -1493,7 +1520,7 @@ export default function App() {
         textOverflow: 'ellipsis',
       }}
     >
-      {currentSpec.name} ({Math.floor(pet.ageSeconds / 60)}분)
+      {currentSpec.name} (단계 {Math.floor((pet.stageAgeSeconds ?? 0) / 60)}분 · 총 {Math.floor((pet.ageSeconds ?? 0) / 60)}분)
     </div>
 
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5px' }}>
