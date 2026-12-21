@@ -31,7 +31,7 @@ const ADMIN_SKIN_KEYS = [
   'ADMIN_PASTEL_GOLD_WINTER',
 ];
 const FOOD_MENU = [
-  // 1페이지: 식사류 (소화 3분, 포만 92↑ 시 제한)
+  // 식사류: 포만·체력 중심 + 속성 소량
   {
     id: 'RICE',
     category: 'MEAL',
@@ -49,38 +49,37 @@ const FOOD_MENU = [
     category: 'MEAL',
     name: '🍣 초밥',
     price: 8,
-    desc: '포만+24 행복+8 체력+16 바다+2',
+    desc: '포만+24 행복+8 체력+16 바다+1',
     hunger: 24,
     happiness: 8,
     energy: 16,
     clean: 0,
-    stats: { water: 2 },
+    stats: { water: 1 },
   },
   {
     id: 'RAMEN',
     category: 'MEAL',
     name: '🍜 라멘',
     price: 11,
-    desc: '포만+32 행복+6 체력+20 대지+3',
+    desc: '포만+32 행복+6 체력+20 대지+2',
     hunger: 32,
     happiness: 6,
     energy: 20,
     clean: 0,
-    stats: { land: 3 },
+    stats: { land: 2 },
   },
-  
-  // 2페이지: 간식류 (일 6회 제한)
+  // 간식류: 행복·단기 버프 중심
   {
     id: 'CAKE',
     category: 'SNACK',
     name: '🍰 케이크',
     price: 5,
-    desc: '행복+18 포만+8 체력+4 하늘+2',
+    desc: '행복+18 포만+8 체력+4 하늘+1',
     hunger: 8,
     happiness: 18,
     energy: 4,
     clean: 0,
-    stats: { sky: 2 },
+    stats: { sky: 1 },
   },
   {
     id: 'MILK',
@@ -99,12 +98,12 @@ const FOOD_MENU = [
     category: 'SNACK',
     name: '🍨 파르페',
     price: 9,
-    desc: '행복+24 포만+10 체력+8 하늘+2 대지+1',
+    desc: '행복+24 포만+10 체력+8 하늘+1 대지+1',
     hunger: 10,
     happiness: 24,
     energy: 8,
     clean: 0,
-    stats: { sky: 2, land: 1 },
+    stats: { sky: 1, land: 1 },
   },
 ];
 
@@ -794,23 +793,25 @@ export default function App() {
     setLcdScreen('PET');
   };
 
-  const buyAttributeFruit = (biome, label) => {
-    const price = 35;
-    if (pet.coins < price) {
-      sfx.beep();
-      triggerReaction(`${price}🪙가 필요해요!`);
-      return;
-    }
-    sfx.eat();
-    triggerAction('HAPPY');
-    setPet((p) => ({
-      ...p,
-      coins: p.coins - price,
-      careStats: applyStatDelta(p.careStats, { [biome]: 4 }),
-    }));
-    triggerReaction(`${label} 열매 섭취! (+4) 🍎`);
-    setLcdScreen('PET');
-  };
+  // buyAttributeFruit (50🪙 -> 속성 +3, 행복 +5)
+const buyAttributeFruit = (biome, label) => {
+  const price = 50;
+  if (pet.coins < price) {
+    sfx.beep();
+    triggerReaction(`${price}🪙가 필요해요!`);
+    return;
+  }
+  sfx.eat();
+  triggerAction('HAPPY');
+  setPet((p) => ({
+    ...p,
+    coins: p.coins - price,
+    happiness: Math.min(100, (p.happiness || 0) + 5),
+    careStats: applyStatDelta(p.careStats, { [biome]: 3 }),
+  }));
+  triggerReaction(`${label} 열매 섭취! (+6, 행복+8) 🍎`);
+  setLcdScreen('PET');
+};
 
   const buyReincarnationOrb = () => {
     const price = REINCARNATION_ORB_PRICE;
