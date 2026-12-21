@@ -1455,86 +1455,102 @@ export default function App() {
             )}
 
             {/* LCD 상태 화면 */}
-            {lcdScreen === 'STATUS' && (
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  fontSize: '8.2px',
-                  color: '#0f172a',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: '1.5px',
-                  boxSizing: 'border-box',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    textAlign: 'center',
-                    borderBottom: '1px solid #334155',
-                    paddingBottom: '1px',
-                    fontWeight: '900',
-                    fontSize: '8.2px',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {currentSpec.name} ({Math.floor(pet.ageSeconds / 60)}분)
-                </div>
+{lcdScreen === 'STATUS' && (
+  <div
+    style={{
+      width: '100%',
+      height: '100%',
+      fontSize: '7.8px',
+      color: '#0f172a',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      gap: '1px',
+      padding: '1px 2px',
+      background: 'rgba(255, 255, 255, 0.52)',
+      borderRadius: '5px',
+      boxSizing: 'border-box',
+      overflow: 'hidden',
+    }}
+  >
+    <div
+      style={{
+        textAlign: 'center',
+        borderBottom: '1px solid rgba(51,65,85,0.45)',
+        paddingBottom: '1px',
+        fontWeight: '900',
+        fontSize: '7.8px',
+        lineHeight: 1.1,
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      }}
+    >
+      {currentSpec.name} ({Math.floor(pet.ageSeconds / 60)}분)
+    </div>
 
-                <StatGauge label="포만" value={pet.hunger} />
-                <StatGauge label="행복" value={pet.happiness} />
-                <StatGauge label="체력" value={pet.energy ?? 100} />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5px' }}>
+      <StatGauge label="포만" value={pet.hunger} color="#f97316" track="rgba(255,237,213,0.9)" />
+      <StatGauge label="행복" value={pet.happiness} color="#ec4899" track="rgba(252,231,243,0.9)" />
+      <StatGauge label="체력" value={pet.energy ?? 100} color="#10b981" track="rgba(209,250,229,0.9)" />
+    </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: '2px',
-                    width: '100%',
-                    marginTop: '1px',
-                  }}
-                >
-                  <div style={biomeBadgeStyle}>
-                    <span>☁️하늘</span>
-                    <strong>{pet.careStats?.sky ?? 1}</strong>
-                  </div>
-                  <div style={biomeBadgeStyle}>
-                    <span>🌱대지</span>
-                    <strong>{pet.careStats?.land ?? 1}</strong>
-                  </div>
-                  <div style={biomeBadgeStyle}>
-                    <span>💧바다</span>
-                    <strong>{pet.careStats?.water ?? 1}</strong>
-                  </div>
-                </div>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: '1.5px',
+        width: '100%',
+      }}
+    >
+      <div style={biomeBadgeStyle}>
+        <span>☁️하늘</span>
+        <strong>{pet.careStats?.sky ?? 1}</strong>
+      </div>
+      <div style={biomeBadgeStyle}>
+        <span>🌱대지</span>
+        <strong>{pet.careStats?.land ?? 1}</strong>
+      </div>
+      <div style={biomeBadgeStyle}>
+        <span>💧바다</span>
+        <strong>{pet.careStats?.water ?? 1}</strong>
+      </div>
+    </div>
 
-                {canGraduate ? (
-                  <button
-                    onClick={() => startNextGeneration(false)}
-                    style={{
-                      background: '#1e293b',
-                      color: '#f8fafc',
-                      border: 'none',
-                      borderRadius: '3px',
-                      fontSize: '7.8px',
-                      fontWeight: '800',
-                      padding: '2px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    🥚 2세대 알 물려받기
-                  </button>
-                ) : (
-                  <div style={{ fontSize: '7.5px', fontWeight: '800', textAlign: 'center', opacity: 0.88 }}>
-                    승리 {pet.gameWins || 0}회 · 도감 {pet.unlockedSpecies?.length || 1}/35
-                  </div>
-                )}
-              </div>
-            )}
+    {canGraduate ? (
+      <button
+        onClick={() => startNextGeneration(false)}
+        style={{
+          background: '#1e293b',
+          color: '#f8fafc',
+          border: 'none',
+          borderRadius: '3px',
+          fontSize: '7.4px',
+          fontWeight: '800',
+          padding: '1.5px',
+          lineHeight: 1.1,
+          cursor: 'pointer',
+        }}
+      >
+        🥚 2세대 알 물려받기
+      </button>
+    ) : (
+      <div
+        style={{
+          fontSize: '7.2px',
+          fontWeight: '900',
+          textAlign: 'center',
+          lineHeight: 1.1,
+          paddingBottom: '1px',
+          color: '#0f172a',
+        }}
+      >
+        승리 {pet.gameWins || 0}회 · 도감 {pet.unlockedSpecies?.length || 1}/35
+      </div>
+    )}
+  </div>
+)}
+
 
             {lcdScreen === 'PET' && (
               <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -1769,34 +1785,38 @@ export default function App() {
   );
 }
 
-function StatGauge({ label, value }) {
+function StatGauge({ label, value, color = '#1e293b', track = 'rgba(255,255,255,0.45)' }) {
   const safeVal = Math.max(0, Math.min(100, value));
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', width: '100%' }}>
-      <span style={{ width: '25px', fontSize: '8.2px', fontWeight: '800' }}>{label}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '3px', width: '100%' }}>
+      <span style={{ width: '23px', fontSize: '7.6px', fontWeight: '800', lineHeight: 1 }}>{label}</span>
       <div
         style={{
           flex: 1,
-          height: '6.5px',
-          border: '1px solid #1e293b',
-          borderRadius: '2px',
-          background: 'rgba(255,255,255,0.38)',
-          padding: '0.5px',
+          height: '7.5px',
+          border: '1px solid rgba(30,41,59,0.55)',
+          borderRadius: '999px',
+          background: track,
+          overflow: 'hidden',
         }}
       >
         <div
           style={{
             width: `${safeVal}%`,
             height: '100%',
-            background: '#1e293b',
+            background: color,
+            borderRadius: '999px',
             transition: 'width 0.2s ease',
           }}
         />
       </div>
-      <span style={{ width: '21px', textAlign: 'right', fontSize: '7.8px', fontWeight: '800' }}>{safeVal}</span>
+      <span style={{ width: '20px', textAlign: 'right', fontSize: '7.4px', fontWeight: '800', lineHeight: 1 }}>
+        {safeVal}
+      </span>
     </div>
   );
 }
+
 
 const topBtnStyle = {
   background: '#ffffff',

@@ -2,15 +2,15 @@ import React from 'react';
 
 export const DEFAULT_SHELL_LAYOUT = {
   shellSize: {
-    width: 'min(372px, 92vw)', // 본체 전체를 살짝 더 키워 디테일 여백 확보
+    width: 'min(372px, 92vw)',
     height: 'auto',
     aspectRatio: '4 / 5',
   },
   lcdBox: {
-    top: '45.5%',
+    top: '45%',
     left: '50%',
-    width: '41.5%', // 기존 49% → 주변 베젤·거미줄 패턴이 보이도록 축소
-    height: '29.5%', // 기존 33% → 상단 물결/하단 경계 노출
+    width: '38%',
+    height: '28%',
     transform: 'translateX(-50%)',
   },
   lcdBgOpacity: 0.42,
