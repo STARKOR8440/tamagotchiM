@@ -744,31 +744,36 @@ export default function App() {
   };
 
   const buyOrEquipSkin = (skinKey) => {
-    const skinInfo = SHELL_SKINS[skinKey];
-    const isUnlocked = pet.unlockedSkins?.includes(skinKey);
+  const skinInfo = SHELL_SKINS[skinKey];
+  if (!skinInfo) return;
 
-    if (isUnlocked) {
-      sfx.confirm();
-      setPet((p) => ({ ...p, skin: skinKey }));
-      triggerReaction(`${skinInfo.name} 장착! 🎨`);
-      return;
-    }
+  const isUnlocked = pet.unlockedSkins?.includes(skinKey);
+  if (isUnlocked) {
+    sfx.confirm();
+    setPet((p) => ({ ...p, skin: skinKey }));
+    triggerReaction(`${skinInfo.name} 장착! 🎨`);
+    return;
+  }
 
-    if (pet.coins < skinInfo.price) {
-      sfx.beep();
-      triggerReaction(`코인 부족! (${skinInfo.price}🪙 필요)`);
-      return;
-    }
+  const price = SANTA_SKIN_KEYS.has(skinKey)
+    ? skinInfo.price ?? 999
+    : STANDARD_SKIN_PRICE;
 
-    sfx.win();
-    setPet((p) => ({
-      ...p,
-      coins: p.coins - skinInfo.price,
-      skin: skinKey,
-      unlockedSkins: [...(p.unlockedSkins || ['SODA_BLUE']), skinKey],
-    }));
-    triggerReaction(`${skinInfo.name} 해금 완료! 🎉`);
-  };
+  if ((pet.coins || 0) < price) {
+    sfx.beep();
+    triggerReaction(`코인 부족! (${price}🪙 필요)`);
+    return;
+  }
+
+  sfx.win();
+  setPet((p) => ({
+    ...p,
+    coins: (p.coins || 0) - price,
+    skin: skinKey,
+    unlockedSkins: [...(p.unlockedSkins || ['SODA_BLUE']), skinKey],
+  }));
+  triggerReaction(`${skinInfo.name} 해금 완료! 🎉`);
+};
 
  const buyEnergyDrink = () => {
     const price = 20;
@@ -947,9 +952,12 @@ const buyAttributeFruit = (biome, label) => {
     hasPassedStandard24h(pet.adultEnteredAt, pet.adultSeconds, nowTs);
   const irWinsToday = irBattleMeta.date === standardToday ? irBattleMeta.wins : 0;
 
-  const availableShopSkins = Object.keys(SHELL_SKINS).filter((k) => {
+  const SANTA_SKIN_KEYS = new Set(['CLASSIC_SANTA', 'ADMIN_CLASSIC_SANTA']);
+  const STANDARD_SKIN_PRICE = 100;
+
+const availableShopSkins = Object.keys(SHELL_SKINS).filter((k) => {
   const info = SHELL_SKINS[k];
-  if (info.adminOnly) return false;
+  if (!info || info.adminOnly || SANTA_SKIN_KEYS.has(k)) return false;
   return !info.isSecret || pet.unlockedSkins?.includes(k);
 });
   const totalSkinPages = Math.ceil(availableShopSkins.length / 4);
