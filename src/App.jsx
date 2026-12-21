@@ -61,13 +61,14 @@ const FOOD_MENU = [
     category: 'MEAL',
     name: '🍜 라멘',
     price: 11,
-    desc: '포만+32 행복+6 체력+20 대지+2',
+    desc: '포만+32 행복+6 체력+20 대지+3',
     hunger: 32,
     happiness: 6,
     energy: 20,
     clean: 0,
-    stats: { land: 2 },
+    stats: { land: 3 },
   },
+  
   // 2페이지: 간식류 (일 6회 제한)
   {
     id: 'CAKE',
