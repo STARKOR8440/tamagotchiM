@@ -181,6 +181,9 @@ export const SHELL_SKIN_LIST = Object.values(SHELL_SKINS);
 // SHELL_SKINS 정의부 기준 예시
 const DEFAULT_SKIN_KEY = 'CLASSIC_SANTA';
 const STANDARD_SKIN_PRICE = 100;
+const FALLBACK_SKIN = 'CLASSIC_SANTA';
+const safeSkinKey = SHELL_SKINS[skinKey] ? skinKey : FALLBACK_SKIN;
+const skin = SHELL_SKINS[safeSkinKey] || Object.values(SHELL_SKINS)[0];
 
 Object.entries(SHELL_SKINS).forEach(([key, info]) => {
   if (!info || info.adminOnly) return;
