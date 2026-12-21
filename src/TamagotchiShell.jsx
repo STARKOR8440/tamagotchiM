@@ -22,10 +22,29 @@ export const DEFAULT_SHELL_LAYOUT = {
 };
 
 export const SHELL_SKINS = {
+  CLASSIC_SANTA: {
+    id: 'CLASSIC_SANTA',
+    name: '클래식 산타',
+    price: 0,
+    charm: '🔔',
+    lcdBg: '#fffbeb',
+    lcdFrame: {
+      border: '#15803d',
+      ring: '#ffffff',
+      innerShadow:
+        'inset 0 0 0 1.5px rgba(20,83,45,0.32), inset 2px 3px 7px rgba(15,23,42,0.3)',
+    },
+    shellImg: './skins/classic-santa-shell.png',
+    lcdBgImg: './skins/classic-santa-lcd.png',
+    lcdBgOpacity: 0.42,
+    shellSize: DEFAULT_SHELL_LAYOUT.shellSize,
+    lcdBox: DEFAULT_SHELL_LAYOUT.lcdBox,
+    btnBox: DEFAULT_SHELL_LAYOUT.btnBox,
+  },
   ADMIN_MIFFY_TANGERINE: {
     id: 'ADMIN_MIFFY_TANGERINE',
     name: '미피 × 귤',
-    price: 0,
+    price: 100,
     charm: '🍊',
     lcdBg: '#fffaf0',
     lcdFrame: {
@@ -45,6 +64,7 @@ export const SHELL_SKINS = {
     id: 'ADMIN_CLASSIC_SANTA',
     name: '클래식 산타',
     price: 0,
+    adminOnly: true,
     charm: '🔔',
     lcdBg: '#fffbeb',
     lcdFrame: {
@@ -63,7 +83,7 @@ export const SHELL_SKINS = {
   ADMIN_PASTEL_GOLD_WINTER: {
     id: 'ADMIN_PASTEL_GOLD_WINTER',
     name: '파스텔 × 골드 겨울',
-    price: 0,
+    price: 100,
     charm: '⭐',
     lcdBg: '#f8fafc',
     lcdFrame: {
@@ -82,7 +102,7 @@ export const SHELL_SKINS = {
   SKIN_SNOOPY_PEANUTS: {
     id: 'SKIN_SNOOPY_PEANUTS',
     name: '스누피 × 피너츠',
-    price: 0,
+    price: 100,
     charm: '🐶',
     lcdBg: '#fffdf5',
     lcdFrame: {
@@ -101,7 +121,7 @@ export const SHELL_SKINS = {
   SKIN_PAT_MAT: {
     id: 'SKIN_PAT_MAT',
     name: '패트와 매트',
-    price: 0,
+    price: 100,
     charm: '🛠️',
     lcdBg: '#fffbeb',
     lcdFrame: {
@@ -120,7 +140,7 @@ export const SHELL_SKINS = {
   SKIN_MONSTERS_INC: {
     id: 'SKIN_MONSTERS_INC',
     name: '몬스터 주식회사',
-    price: 0,
+    price: 100,
     charm: '🚪',
     lcdBg: '#f0f9ff',
     lcdFrame: {
@@ -139,7 +159,7 @@ export const SHELL_SKINS = {
   SKIN_CHIIKAWA: {
     id: 'SKIN_CHIIKAWA',
     name: '치이카와',
-    price: 0,
+    price: 100,
     charm: '🍡',
     lcdBg: '#fffbf5',
     lcdFrame: {
@@ -158,7 +178,7 @@ export const SHELL_SKINS = {
   SKIN_SPIDERMAN: {
     id: 'SKIN_SPIDERMAN',
     name: '스파이더맨',
-    price: 0,
+    price: 100,
     charm: '🕷️',
     lcdBg: '#f1f5f9',
     lcdFrame: {
@@ -178,12 +198,9 @@ export const SHELL_SKINS = {
 
 export const SHELL_SKIN_LIST = Object.values(SHELL_SKINS);
 
-// SHELL_SKINS 정의부 기준 예시
 const DEFAULT_SKIN_KEY = 'CLASSIC_SANTA';
 const STANDARD_SKIN_PRICE = 100;
 const FALLBACK_SKIN = 'CLASSIC_SANTA';
-const safeSkinKey = SHELL_SKINS[skinKey] ? skinKey : FALLBACK_SKIN;
-const skin = SHELL_SKINS[safeSkinKey] || Object.values(SHELL_SKINS)[0];
 
 Object.entries(SHELL_SKINS).forEach(([key, info]) => {
   if (!info || info.adminOnly) return;
@@ -214,7 +231,6 @@ export default function TamagotchiShell({
 }) {
   const safeSkinKey = SHELL_SKINS[skinKey] ? skinKey : FALLBACK_SKIN;
   const skin = SHELL_SKINS[safeSkinKey] || Object.values(SHELL_SKINS)[0];
-  const skin = SHELL_SKINS[skinKey] || FALLBACK_SKIN;
   const shellSize = skin.shellSize || DEFAULT_SHELL_LAYOUT.shellSize;
   const layout = {
     lcdBox: skin.lcdBox || DEFAULT_SHELL_LAYOUT.lcdBox,
@@ -232,10 +248,10 @@ export default function TamagotchiShell({
       style={{
         width: '100%',
         height: '100%',
-        padding: '2px', // 기존 4px → 2px
+        padding: '2px',
         boxSizing: 'border-box',
         background: frame.ring,
-        border: `1.5px solid ${frame.border}`, // 기존 2.5px → 1.5px
+        border: `1.5px solid ${frame.border}`,
         borderRadius: '9px',
         boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
       }}
@@ -257,7 +273,6 @@ export default function TamagotchiShell({
           overflow: 'hidden',
         }}
       >
-        {/* LCD 전용 반투명 배경 이미지 */}
         {!isSleeping && skin.lcdBgImg && (
           <img
             src={skin.lcdBgImg}
@@ -279,7 +294,6 @@ export default function TamagotchiShell({
           />
         )}
 
-        {/* 액정 유리 안쪽 은은한 비네트 */}
         <div
           aria-hidden="true"
           style={{
@@ -291,7 +305,6 @@ export default function TamagotchiShell({
           }}
         />
 
-        {/* 상단 6개 메뉴 아이콘 */}
         <div
           style={{
             display: 'flex',
@@ -327,7 +340,6 @@ export default function TamagotchiShell({
           })}
         </div>
 
-        {/* 중앙 캐릭터 / 화면 콘텐츠 */}
         <div
           style={{
             flex: 1,
@@ -342,7 +354,6 @@ export default function TamagotchiShell({
           {children}
         </div>
 
-        {/* 하단 메뉴명 & 보유 코인 */}
         <div
           style={{
             display: 'flex',
@@ -376,7 +387,6 @@ export default function TamagotchiShell({
         userSelect: 'none',
       }}
     >
-      {/* 본체 풀 스킨 이미지 (옷 갈아입히기) */}
       <img
         src={skin.shellImg}
         alt={skin.name}
@@ -395,7 +405,6 @@ export default function TamagotchiShell({
         }}
       />
 
-      {/* LCD 창 래퍼: 프레임·그림자가 잘리지 않게 visible 유지 */}
       <div
         style={{
           position: 'absolute',
@@ -409,7 +418,6 @@ export default function TamagotchiShell({
         {renderLcdContent()}
       </div>
 
-      {/* 투명 물리 버튼 히트박스 (A / B / C) */}
       {(['a', 'b', 'c']).map((btnKey) => {
         const handler = btnKey === 'a' ? onPressA : btnKey === 'b' ? onPressB : onPressC;
         return (
