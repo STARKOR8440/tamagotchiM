@@ -290,6 +290,9 @@ export default function App() {
   const [frame, setFrame] = useState(0);
   const [reaction, setReaction] = useState('');
 
+  const [walkX, setWalkX] = useState(0);
+  const [heartBursts, setHeartBursts] = useState([]);
+
   const lastHintAlertRef = useRef(0);
   const devTapRef = useRef({ count: 0, lastTime: 0 });
   const lastMsgKeyRef = useRef(null);
@@ -563,10 +566,19 @@ export default function App() {
   useEffect(() => {
     const animTimer = setInterval(() => {
       setFrame((f) => (f === 0 ? 1 : 0));
-      if (Math.random() < 0.2) {
-        setDirection((d) => d * -1);
+
+      if (Math.random() < 0.28) {
+        setDirection((d) => {
+          const nextDir = -d;
+          // 화면 밖으로 나가지 않는 범위(-18px ~ +18px)에서 조금씩 이동
+          setWalkX((x) => {
+            const step = nextDir * 6;
+            return Math.max(-18, Math.min(18, x + step));
+          });
+          return nextDir;
+        });
       }
-    }, 450);
+    }, 520);
 
     return () => clearInterval(animTimer);
   }, []);
@@ -579,6 +591,22 @@ export default function App() {
   const triggerAction = (state) => {
     setActionState(state);
     setTimeout(() => setActionState('IDLE'), 1800);
+  };
+
+  const handlePetTouch = () => {
+    sfx.beep();
+    triggerAction('HAPPY');
+
+    const id = Date.now() + Math.random();
+    setHeartBursts((prev) => [...prev.slice(-2), id]);
+    setTimeout(() => {
+      setHeartBursts((prev) => prev.filter((item) => item !== id));
+    }, 900);
+
+    setPet((p) => ({
+      ...p,
+      happiness: Math.min(100, (p.happiness || 0) + 1),
+    }));
   };
 
   const toggleMute = () => {
@@ -942,11 +970,19 @@ export default function App() {
           0% { transform: translateX(-100%); }
           100% { transform: translateX(100%); }
         }
-        @keyframes neonFlashPulse {
-          0%, 100% {
-            border-color: #facc15;
-            box-shadow: 0 0 14px rgba(250, 204, 21, 0.9), inset 0 0 10px rgba(250, 204, 21, 0.45);
+          @keyframes petBreathe {
+          0%, 100% { transform: scale(1, 1); }
+          50% { transform: scale(1.04, 0.96); }
+        }
+          @keyframes petFloatHeart {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+            100% { transform: translate(-50%, -34px) scale(1.25); opacity: 0; }
           }
+          @keyframes neonFlashPulse {
+            0%, 100% {
+              border-color: #facc15;
+              box-shadow: 0 0 14px rgba(250, 204, 21, 0.9), inset 0 0 10px rgba(250, 204, 21, 0.45);
+            }
           50% {
             border-color: #f43f5e;
             box-shadow: 0 0 18px rgba(244, 63, 94, 0.95), inset 0 0 12px rgba(244, 63, 94, 0.55);
@@ -1587,40 +1623,129 @@ export default function App() {
 
 
             {lcdScreen === 'PET' && (
-              <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'flex-end',
+                  paddingBottom: '6px',
+                  boxSizing: 'border-box',
+                }}
+              >
+                {/* 상단 반응 말풍선 */}
                 {reaction && (
                   <div
                     style={{
-                      fontSize: '8.8px',
+                      position: 'absolute',
+                      top: '2px',
+                      zIndex: 10,
+                      fontSize: '8.5px',
                       fontWeight: '800',
                       color: '#0f172a',
-                      background: 'rgba(255,255,255,0.88)',
-                      border: '1px solid rgba(15,23,42,0.22)',
+                      background: 'rgba(255,255,255,0.92)',
+                      border: '1px solid rgba(15,23,42,0.2)',
                       padding: '1.5px 6px',
-                      borderRadius: '4px',
-                      marginBottom: '1px',
+                      borderRadius: '6px',
                       textAlign: 'center',
+                      maxWidth: '92%',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
                     }}
                   >
                     {reaction}
                   </div>
                 )}
-                <PetSprite
-                  speciesId={pet.speciesId}
-                  direction={direction}
-                  frame={frame}
-                  actionState={actionState}
-                  isSleeping={isSleeping}
-                  isDirty={pet.cleanliness < 35}
-                  lcdMode={false}
-                />
+
+                {/* 좌우 어슬렁거리는 캐릭터 + 그림자 래퍼 */}
+                <div
+                  onClick={handlePetTouch}
+                  style={{
+                    position: 'relative',
+                    display: 'inline-flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                    transform: `translateX(${walkX}px)`,
+                    transition: 'transform 0.55s ease-in-out',
+                  }}
+                >
+                  {/* 터치 시 떠오르는 하트 */}
+                  {heartBursts.map((id) => (
+                    <span
+                      key={id}
+                      style={{
+                        position: 'absolute',
+                        top: '-4px',
+                        left: '50%',
+                        fontSize: '12px',
+                        pointerEvents: 'none',
+                        zIndex: 12,
+                        animation: 'petFloatHeart 0.9s ease-out forwards',
+                      }}
+                    >
+                      💕
+                    </span>
+                  ))}
+
+                  {/* 숨쉬기(Squash & Stretch) 컨테이너 */}
+                  <div
+                    style={{
+                      animation: isSleeping ? 'none' : 'petBreathe 2.4s ease-in-out infinite',
+                      transformOrigin: 'bottom center',
+                    }}
+                  >
+                    <PetSprite
+                      speciesId={pet.speciesId}
+                      direction={direction}
+                      frame={frame}
+                      actionState={actionState}
+                      isSleeping={isSleeping}
+                      isDirty={pet.cleanliness < 35}
+                      lcdMode={false}
+                    />
+                  </div>
+
+                  {/* 발밑 접지 그림자 */}
+                  <div
+                    style={{
+                      width: '54px',
+                      height: '11px',
+                      marginTop: '-9px',
+                      borderRadius: '50%',
+                      background:
+                        'radial-gradient(ellipse at center, rgba(15,23,42,0.48) 0%, rgba(15,23,42,0) 72%)',
+                      transform:
+                        actionState === 'HAPPY' && frame === 0
+                          ? 'scaleX(0.72)'
+                          : frame === 1
+                          ? 'scaleX(0.88)'
+                          : 'scaleX(1)',
+                      opacity:
+                        actionState === 'HAPPY' && frame === 0
+                          ? 0.16
+                          : frame === 1
+                          ? 0.24
+                          : 0.34,
+                      transition: 'transform 0.18s ease, opacity 0.18s ease',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                </div>
+
+                {/* 똥 표시 */}
                 {pet.poopCount > 0 && (
                   <span
                     style={{
                       position: 'absolute',
-                      bottom: 0,
-                      right: -12,
+                      bottom: '4px',
+                      right: '8px',
                       fontSize: '13px',
+                      pointerEvents: 'none',
                     }}
                   >
                     {'💩'.repeat(pet.poopCount)}
