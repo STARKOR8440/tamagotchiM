@@ -10,6 +10,14 @@ const RPS_CHOICES = [
   { id: 'PAPER', icon: '🖐️', label: '보' },
 ];
 
+const GAME_BIOME_MAP = {
+  CATCH: 'SKY',
+  WHACK: 'SKY',
+  MEMORY: 'LAND',
+  HIGHLOW: 'WATER',
+  RPS: 'WATER',
+};
+
 export default function MiniGame({ winStreak = 0, onFinish, onClose }) {
   const [gameType] = useState(
     () => GAME_TYPES[Math.floor(Math.random() * GAME_TYPES.length)]
@@ -109,6 +117,20 @@ export default function MiniGame({ winStreak = 0, onFinish, onClose }) {
   }, [gameType, cursorDir, seq]);
 
   const finishGame = (isWin, label) => {
+    const biomeType = GAME_BIOME_MAP[gameType] || 'SKY';
+    const stats =
+      biomeType === 'LAND'
+        ? isWin
+          ? { land: 2, water: 1 }
+          : { land: 1 }
+        : biomeType === 'WATER'
+        ? isWin
+          ? { water: 2, sky: 1 }
+          : { water: 1 }
+        : isWin
+        ? { sky: 2, land: 1 }
+        : { sky: 1 };
+
     if (isWin) {
       sfx.win();
       const nextStreak = winStreak + 1;
@@ -120,11 +142,12 @@ export default function MiniGame({ winStreak = 0, onFinish, onClose }) {
         isStreakBonus ? `${label} (${nextStreak}연승! 승+2)` : label,
         coins,
         bonusWins,
-        true
+        true,
+        { type: biomeType, stats }
       );
     } else {
       sfx.beep();
-      onFinish(10, label, 5, 0, false);
+      onFinish(10, label, 5, 0, false, { type: biomeType, stats });
     }
   };
 
@@ -139,7 +162,7 @@ export default function MiniGame({ winStreak = 0, onFinish, onClose }) {
 
     return (
       <div style={wrapStyle}>
-        <div style={titleStyle}>[퍼펙트 캐치]</div>
+        <div style={titleStyle}>[퍼펙트 캐치 · ☁️]</div>
         <div style={{ fontSize: '7.5px' }}>좁은 노란 칸에 정확히 멈춰라!</div>
         <div
           style={{
@@ -174,7 +197,7 @@ export default function MiniGame({ winStreak = 0, onFinish, onClose }) {
 
     return (
       <div style={wrapStyle}>
-        <div style={titleStyle}>[하이 & 로우]</div>
+        <div style={titleStyle}>[하이 & 로우 · 💧]</div>
         <div style={{ fontSize: '13px', fontWeight: '900' }}>기준: {baseNum} vs ?</div>
         <div style={{ display: 'flex', gap: '4px', width: '94%' }}>
           <button onClick={() => handleGuess(true)} style={btnStyle}>▲ 크다</button>
@@ -208,7 +231,7 @@ export default function MiniGame({ winStreak = 0, onFinish, onClose }) {
     return (
       <div style={wrapStyle}>
         <div style={{ width: '94%', display: 'flex', justifyContent: 'space-between', fontSize: '8px', fontWeight: '900' }}>
-          <span>[유령팡팡 {hits}/3]</span>
+          <span>[유령팡팡 {hits}/3 · ☁️]</span>
           <span>⏱{timeLeft}s</span>
         </div>
         <div
@@ -272,7 +295,7 @@ export default function MiniGame({ winStreak = 0, onFinish, onClose }) {
 
     return (
       <div style={wrapStyle}>
-        <div style={titleStyle}>[기억력 램프 {userStep}/3]</div>
+        <div style={titleStyle}>[기억력 램프 {userStep}/3 · 🌱]</div>
         <div style={{ fontSize: '7.5px' }}>
           {isShowingSeq ? '순서를 잘 기억해! 👀' : '순서대로 눌러봐! 👆'}
         </div>
@@ -344,7 +367,7 @@ export default function MiniGame({ winStreak = 0, onFinish, onClose }) {
   return (
     <div style={wrapStyle}>
       <div style={titleStyle}>
-        [가위바위보 {rpsScore.win}승:{rpsScore.lose}패]
+        [가위바위보 {rpsScore.win}승:{rpsScore.lose}패 · 💧]
       </div>
       <div style={{ fontSize: '7.8px', fontWeight: 'bold' }}>{rpsStatus}</div>
       <div style={{ display: 'flex', gap: '4px', width: '94%' }}>

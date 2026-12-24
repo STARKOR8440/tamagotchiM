@@ -1380,15 +1380,32 @@ export default function App() {
             {lcdScreen === 'GAME' && (
               <MiniGame
                 winStreak={pet.winStreak || 0}
-                onFinish={(bonus, msg, customCoins, bonusWins, isWin) => {
+                onFinish={(bonus, msg, customCoins, bonusWins, isWin, gameTypeOrBonus) => {
+                  const isBonusObj = gameTypeOrBonus && typeof gameTypeOrBonus === 'object';
+                  const gameType = isBonusObj ? gameTypeOrBonus.type : gameTypeOrBonus || 'SKY';
+
+                  const fallbackDelta = isBonusObj
+                    ? gameTypeOrBonus.stats || {}
+                    : gameType === 'LAND'
+                    ? isWin
+                      ? { land: 2, water: 1 }
+                      : { land: 1 }
+                    : gameType === 'WATER'
+                    ? isWin
+                      ? { water: 2, sky: 1 }
+                      : { water: 1 }
+                    : isWin
+                    ? { sky: 2, land: 1 }
+                    : { sky: 1 };
+
                   setPet((p) => ({
                     ...p,
                     energy: Math.max(0, (p.energy ?? 100) - 12),
                     happiness: Math.min(100, p.happiness + bonus),
-                    coins: p.coins + customCoins,
+                    coins: (p.coins || 0) + customCoins,
                     gameWins: (p.gameWins || 0) + bonusWins,
                     winStreak: isWin ? (p.winStreak || 0) + 1 : 0,
-                    careStats: { ...p.careStats, sky: (p.careStats?.sky || 1) + (isWin ? 2 : 1) },
+                    careStats: applyStatDelta(p.careStats, fallbackDelta),
                   }));
                   triggerAction('HAPPY');
                   setLcdScreen('PET');
